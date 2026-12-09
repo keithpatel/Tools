@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { diffLines } from "diff";
-import yaml from "js-yaml";
+import { load as loadYaml } from "js-yaml";
 import { XMLParser } from "fast-xml-parser";
 import { ArrowLeftRight, Sparkles } from "lucide-react";
 
@@ -36,7 +36,7 @@ function normalizeStructured(raw: string, format: DataFormat): { text: string; d
   };
 
   const tryYaml = () => {
-    const parsed = yaml.load(trimmed);
+    const parsed = loadYaml(trimmed);
     return { text: JSON.stringify(sortKeysDeep(parsed), null, 2), detected: "YAML" };
   };
 
