@@ -15,6 +15,7 @@ import { StructuredData } from "./StructuredData";
 import { getRelatedTools } from "@/lib/seo";
 import { ToolErrorBoundary } from "./ToolErrorBoundary";
 import { OfflineBadge } from "./OfflineBadge";
+import { ToolIcon } from "./ToolIcon";
 
 const ChainInputContext = createContext<PendingOutput | null>(null);
 export const useChainInput = () => useContext(ChainInputContext);
@@ -49,13 +50,16 @@ function InfoSection({ slug }: { slug: string }) {
   if (!tm) return null;
 
   return (
-    <section className="mt-6 md:mt-12 border-t border-border-soft pt-4 md:pt-8">
+    <section className="mt-8 md:mt-12 border-t border-border-soft pt-6 md:pt-8" aria-label="Tool documentation and FAQ">
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 text-sm text-text-secondary hover:text-text-primary transition-colors mb-1 w-full"
+        className="flex items-center justify-between gap-2 text-sm font-heading font-semibold text-text-primary hover:text-accent transition-colors mb-1 w-full cursor-pointer"
       >
-        <LucideIcons.ChevronDown className={`w-4 h-4 transition-transform ${open ? "rotate-0" : "-rotate-90"}`} />
-        <span>About This Tool &middot; How to Use &middot; FAQ</span>
+        <span className="flex items-center gap-2">
+          <LucideIcons.BookOpen className="w-4 h-4 text-accent" aria-hidden="true" />
+          <span>Guide, Benefits &amp; FAQ</span>
+        </span>
+        <LucideIcons.ChevronDown className={`w-4 h-4 text-text-secondary transition-transform ${open ? "rotate-0" : "-rotate-90"}`} />
       </button>
 
       {open && (
@@ -127,6 +131,15 @@ export function ToolPageLayout({ slug, children }: { slug: string; children: Rea
   const [showBackLink, setShowBackLink] = useState(false);
   const { consumeOutput } = useWorkflowStore();
   const [chainInput, setChainInput] = useState<PendingOutput | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const copyToolLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {}
+  };
 
   useEffect(() => {
     try {
@@ -160,6 +173,17 @@ export function ToolPageLayout({ slug, children }: { slug: string; children: Rea
       // Fresh tool open (no chained output) — start at the top.
       window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     }
+    // Deliver queued text from SmartDropHub if present
+    try {
+      const w = window as unknown as { __textQueue?: string | null };
+      if (w.__textQueue) {
+        const queuedText = w.__textQueue;
+        w.__textQueue = null;
+        window.setTimeout(() => {
+          window.dispatchEvent(new CustomEvent("tool-paste-text", { detail: { text: queuedText } }));
+        }, 120);
+      }
+    } catch {}
   }, [slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!tool) {
@@ -167,7 +191,6 @@ export function ToolPageLayout({ slug, children }: { slug: string; children: Rea
   }
 
   const cat = categories.find((c) => c.id === tool.category);
-  const Icon = (LucideIcons as any)[tool.icon] || LucideIcons.File;
   const isFav = favorites.includes(slug);
   const meta = toolMeta[slug];
   const sourceTool = chainInput ? getTool(chainInput.sourceToolSlug) : null;
@@ -197,16 +220,19 @@ export function ToolPageLayout({ slug, children }: { slug: string; children: Rea
         <CategorySidebar currentSlug={slug} />
 
         <div className="flex-1 min-w-0 pb-28 md:pb-8">
-          <div className="rounded-[18px] border border-border-soft bg-surface shadow-resting p-4 sm:p-5 mb-3 md:mb-5">
+          <div
+            className="rounded-[18px] border border-border-soft bg-surface shadow-resting p-4 sm:p-5 mb-3 md:mb-5"
+            style={{ borderTopColor: cat?.color, borderTopWidth: "3px" }}
+          >
             <div className="flex items-center gap-3 sm:gap-4">
               <div
-                className="flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-[14px] shrink-0 border"
+                className="flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-[16px] shrink-0 border"
                 style={{ backgroundColor: `${cat?.color}14`, borderColor: `${cat?.color}26` }}
               >
-                <Icon className="w-5 h-5 sm:w-6 sm:h-6" style={{ color: cat?.color }} aria-hidden="true" />
+                <ToolIcon name={tool.icon} className="w-6 h-6 sm:w-7 sm:h-7" style={{ color: cat?.color }} />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <h1 className="text-xl sm:text-2xl font-heading font-bold tracking-tight truncate" id="tool-top">{tool.name}</h1>
                   <button
                     onClick={() =>
@@ -214,22 +240,48 @@ export function ToolPageLayout({ slug, children }: { slug: string; children: Rea
                         isFav ? prev.filter((s) => s !== slug) : [...prev, slug]
                       )
                     }
-                    className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-[12px] hover:bg-surface-hover transition-all duration-200 ease-out cursor-pointer"
+                    className="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-[12px] hover:bg-surface-hover transition-all duration-200 ease-out cursor-pointer"
                     aria-label={isFav ? "Remove from favorites" : "Add to favorites"}
                   >
                     <LucideIcons.Star
                       className={`w-4 h-4 ${isFav ? "fill-amber-400 text-amber-400" : "text-text-secondary/40 hover:text-amber-400"}`}
                     />
                   </button>
+                  <button
+                    type="button"
+                    onClick={copyToolLink}
+                    className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-xl border border-border-soft bg-surface-hover/60 hover:border-accent/40 hover:text-accent text-xs font-medium text-text-secondary transition-colors cursor-pointer shrink-0"
+                    aria-label="Copy tool link"
+                  >
+                    {copiedLink ? (
+                      <>
+                        <LucideIcons.Check className="w-3.5 h-3.5 text-success" />
+                        <span className="hidden sm:inline text-success-text">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <LucideIcons.Share2 className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">Share</span>
+                      </>
+                    )}
+                  </button>
                 </div>
                 <p className="text-xs sm:text-sm text-text-secondary mt-0.5 line-clamp-2">{tool.description}</p>
               </div>
             </div>
             <div className="mt-3 pt-3 border-t border-border-soft flex flex-wrap items-center gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-success-text bg-success-soft border border-success-border rounded-full px-3 py-1.5">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-success-text bg-success-soft border border-success-border rounded-full px-3 py-1">
                 <LucideIcons.Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                Processed locally — your files never leave your device
+                Processed locally — zero uploads
               </span>
+              {cat && (
+                <Link
+                  href={`/category/${cat.id}`}
+                  className="inline-flex items-center gap-1 font-medium rounded-full px-3 py-1 border border-border-soft bg-surface-hover/70 hover:border-accent/40 hover:text-accent transition-colors"
+                >
+                  {cat.label}
+                </Link>
+              )}
               <OfflineBadge slug={slug} />
             </div>
           </div>
@@ -270,7 +322,6 @@ function RelatedTools({ slug, bare = false }: { slug: string; bare?: boolean }) 
       <p className="text-sm text-text-secondary mb-4">Related free tools that run in your browser.</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {related.map((t) => {
-          const Icon = (LucideIcons as any)[t.icon] || LucideIcons.File;
           const rc = categories.find((c) => c.id === t.category);
           return (
             <Link
@@ -278,8 +329,8 @@ function RelatedTools({ slug, bare = false }: { slug: string; bare?: boolean }) 
               href={`/tools/${t.slug}`}
               className="group flex items-center gap-3 p-3 rounded-[14px] border border-border-soft bg-surface hover:border-accent/40 hover:shadow-hover hover:-translate-y-px transition-all duration-200 ease-out min-h-[44px]"
             >
-              <span className="flex items-center justify-center w-9 h-9 rounded-[12px] shrink-0 border" style={{ backgroundColor: `${rc?.color}14`, borderColor: `${rc?.color}22` }}>
-                <Icon className="w-4 h-4" style={{ color: rc?.color }} aria-hidden="true" />
+              <span className="flex items-center justify-center w-10 h-10 rounded-[12px] shrink-0 border" style={{ backgroundColor: `${rc?.color}14`, borderColor: `${rc?.color}22` }}>
+                <ToolIcon name={t.icon} className="w-5 h-5" style={{ color: rc?.color }} />
               </span>
               <span className="min-w-0">
                 <span className="block text-sm font-semibold truncate group-hover:text-accent transition-colors duration-200">{t.name}</span>

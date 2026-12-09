@@ -60,7 +60,7 @@ export const tools: Tool[] = [
   { id: 66, name: "Meme Generator", slug: "meme-generator", description: "Add classic caption text to any image", category: "image", icon: "Laugh" },
   { id: 67, name: "Image Splitter", slug: "image-splitter", description: "Split one image into an N x M tile grid", category: "image", icon: "Grid2x2" },
   { id: 68, name: "Sticker Maker", slug: "sticker-maker", description: "Cut out subjects with sticker borders", category: "image", icon: "Sticker" },
-  { id: 69, name: "Compare Slider", slug: "compare-slider", description: "Draggable before and after image comparison", category: "image", icon: "SplitSquareHorizontal" },
+  { id: 69, name: "Compare Slider", slug: "compare-slider", description: "Draggable before and after image comparison", category: "image", icon: "Columns2" },
   { id: 70, name: "Palette Extractor", slug: "palette-extractor", description: "Extract dominant colors with export options", category: "image", icon: "SwatchBook" },
   { id: 71, name: "Border & Frame", slug: "border-frame", description: "Add solid, gradient or polaroid frames", category: "image", icon: "Frame" },
   { id: 72, name: "Image to GIF", slug: "image-to-gif", description: "Combine images into an animated GIF", category: "image", icon: "Film" },
@@ -69,12 +69,12 @@ export const tools: Tool[] = [
 
   // Text Tools
   { id: 24, name: "Word Counter", slug: "word-counter", description: "Count words, characters, sentences, and paragraphs", category: "text", icon: "Sigma" },
-  { id: 25, name: "Case Converter", slug: "case-converter", description: "Convert text between upper, lower, title, and sentence case", category: "text", icon: "Text" },
+  { id: 25, name: "Case Converter", slug: "case-converter", description: "Convert text between upper, lower, title, and sentence case", category: "text", icon: "CaseSensitive" },
   { id: 26, name: "Text Diff Checker", slug: "text-diff-checker", description: "Compare two texts and highlight differences", category: "text", icon: "GitCompare" },
   { id: 27, name: "Lorem Ipsum", slug: "lorem-ipsum", description: "Generate placeholder text in various lengths", category: "text", icon: "Type" },
   { id: 28, name: "Find & Replace", slug: "find-replace", description: "Find and replace text with regex support", category: "text", icon: "Search" },
   { id: 29, name: "Slug Generator", slug: "slug-generator", description: "Convert text to URL-friendly slugs", category: "text", icon: "Link" },
-  { id: 30, name: "Remove Duplicates", slug: "remove-duplicates", description: "Remove duplicate lines from text", category: "text", icon: "Delete" },
+  { id: 30, name: "Remove Duplicates", slug: "remove-duplicates", description: "Remove duplicate lines from text", category: "text", icon: "ListFilter" },
   { id: 31, name: "Text Reverser", slug: "text-reverser", description: "Reverse text, words, or lines", category: "text", icon: "ArrowLeftRight" },
   { id: 32, name: "Markdown to HTML", slug: "markdown-to-html", description: "Convert Markdown to HTML", category: "text", icon: "FileCode" },
   { id: 33, name: "HTML to Markdown", slug: "html-to-markdown", description: "Convert HTML to Markdown", category: "text", icon: "FileText" },
@@ -91,7 +91,7 @@ export const tools: Tool[] = [
   { id: 42, name: "Barcode Generator", slug: "barcode-generator", description: "Generate barcodes for any data", category: "developer", icon: "Barcode" },
   { id: 43, name: "Color Converter", slug: "color-converter", description: "Convert between HEX, RGB, and HSL", category: "developer", icon: "Palette" },
   { id: 44, name: "Regex Tester", slug: "regex-tester", description: "Test regular expressions in real-time", category: "developer", icon: "Regex" },
-  { id: 45, name: "Code Minifier", slug: "code-minifier", description: "Minify or beautify HTML, CSS, and JS", category: "developer", icon: "Compress" },
+  { id: 45, name: "Code Minifier", slug: "code-minifier", description: "Minify or beautify HTML, CSS, and JS", category: "developer", icon: "Minimize2" },
 
   // Utility Tools
   { id: 46, name: "Password Generator", slug: "password-generator", description: "Generate strong random passwords", category: "utility", icon: "Lock" },
@@ -135,6 +135,9 @@ export const tools: Tool[] = [
   // PDF Tools — batch 2
   { id: 93, name: "Redact PDF", slug: "redact-pdf", description: "Black out sensitive text in PDFs permanently", category: "pdf", icon: "Eraser" },
   { id: 98, name: "PDF Editor", slug: "pdf-editor", description: "Edit PDF text, draw, highlight, add images, rotate and delete pages", category: "pdf", icon: "PenTool" },
+  { id: 99, name: "Visual PDF Diff", slug: "pdf-diff", description: "Compare two PDFs side-by-side with pixel difference highlighting", category: "pdf", icon: "FileDiff" },
+  { id: 100, name: "Markdown Live Editor", slug: "markdown-editor", description: "Split-pane Markdown writer with live preview and PDF/HTML export", category: "text", icon: "FileEdit" },
+  { id: 101, name: "Structured Data Diff", slug: "data-diff", description: "Semantically compare JSON, YAML, and XML files with normalized keys", category: "developer", icon: "GitCompare" },
 
   // File Tools (new)
   { id: 94, name: "ZIP Creator", slug: "zip-creator", description: "Create and extract ZIP archives in your browser", category: "file", icon: "Archive" },

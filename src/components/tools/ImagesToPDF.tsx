@@ -21,15 +21,26 @@ export default function ImagesToPDF() {
   const chainInput = useChainInput();
 
   const onFiles = useCallback((incoming: File[]) => {
-    const images = incoming.filter((f) => f.type.startsWith("image/"));
+    const images = incoming.filter(
+      (f) =>
+        f.type.startsWith("image/") ||
+        /\.(png|jpe?g|webp|avif|gif|bmp|svg)$/i.test(f.name)
+    );
+    if (!images.length) return;
+    const urls = images.map((f) => URL.createObjectURL(f));
     setFiles((prev) => [...prev, ...images]);
-    for (const f of images) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setPreviews((prev) => [...prev, e.target!.result as string]);
-      };
-      reader.readAsDataURL(f);
-    }
+    setPreviews((prev) => [...prev, ...urls]);
+  }, []);
+
+  // Cleanup object URLs on unmount
+  useEffect(() => {
+    return () => {
+      previews.forEach((u) => {
+        if (u.startsWith("blob:")) URL.revokeObjectURL(u);
+      });
+      if (resultUrl.startsWith("blob:")) URL.revokeObjectURL(resultUrl);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Auto-load files from workflow chain input on mount
@@ -54,8 +65,35 @@ export default function ImagesToPDF() {
 
   const remove = useCallback((i: number) => {
     setFiles((prev) => prev.filter((_, idx) => idx !== i));
-    setPreviews((prev) => prev.filter((_, idx) => idx !== i));
+    setPreviews((prev) => {
+      const target = prev[i];
+      if (target?.startsWith("blob:")) URL.revokeObjectURL(target);
+      return prev.filter((_, idx) => idx !== i);
+    });
   }, []);
+
+  const toPngBytesViaCanvas = async (file: File): Promise<Uint8Array> => {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error("Image decode failed"));
+        img.src = url;
+      });
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth || img.width;
+      canvas.height = img.naturalHeight || img.height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Canvas context unavailable");
+      ctx.drawImage(img, 0, 0);
+      const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/png"));
+      if (!blob) throw new Error("PNG encode failed");
+      return new Uint8Array(await blob.arrayBuffer());
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  };
 
   const createPdf = async () => {
     if (files.length === 0) return;
@@ -64,9 +102,19 @@ export default function ImagesToPDF() {
     try {
       const pdfDoc = await PDFDocument.create();
       for (const file of files) {
-        const bytes = new Uint8Array(await file.arrayBuffer());
-        const isPng = file.type === "image/png";
-        const img = isPng ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
+        const mime = file.type.toLowerCase();
+        const name = file.name.toLowerCase();
+        const isPng = mime === "image/png" || name.endsWith(".png");
+        const isJpg = mime === "image/jpeg" || mime === "image/jpg" || name.endsWith(".jpg") || name.endsWith(".jpeg");
+        let img;
+        if (isPng) {
+          img = await pdfDoc.embedPng(new Uint8Array(await file.arrayBuffer()));
+        } else if (isJpg) {
+          img = await pdfDoc.embedJpg(new Uint8Array(await file.arrayBuffer()));
+        } else {
+          const pngBytes = await toPngBytesViaCanvas(file);
+          img = await pdfDoc.embedPng(pngBytes);
+        }
         const { width, height } = img.scale(1);
         const page = pdfDoc.addPage([width, height]);
         page.drawImage(img, { x: 0, y: 0, width, height });
@@ -74,7 +122,10 @@ export default function ImagesToPDF() {
       const out = await pdfDoc.save();
       const blob = new Blob([out as BlobPart], { type: "application/pdf" });
       setResultBlob(blob);
-      setResultUrl(URL.createObjectURL(blob));
+      setResultUrl((prev) => {
+        if (prev.startsWith("blob:")) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(blob);
+      });
       sendOutput({ type: "pdf", data: blob, filename: "images.pdf", sourceToolSlug: "images-to-pdf", createdAt: Date.now() });
     } catch {
       setError("Failed to create PDF. Please check your images and try again.");
@@ -92,6 +143,10 @@ export default function ImagesToPDF() {
   };
 
   const reset = () => {
+    previews.forEach((u) => {
+      if (u.startsWith("blob:")) URL.revokeObjectURL(u);
+    });
+    if (resultUrl.startsWith("blob:")) URL.revokeObjectURL(resultUrl);
     setFiles([]);
     setPreviews([]);
     setResultBlob(null);

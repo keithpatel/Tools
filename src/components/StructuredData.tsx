@@ -21,7 +21,9 @@ export function StructuredData({ slug }: { slug: string }) {
     description: meta?.description || tool.description,
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any",
+    isAccessibleForFree: true,
     browserRequirements: "Requires JavaScript. Requires HTML5.",
+    ...(meta?.benefits?.length ? { featureList: meta.benefits } : {}),
     offers: {
       "@type": "Offer",
       price: "0",

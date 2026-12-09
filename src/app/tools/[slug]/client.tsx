@@ -104,6 +104,9 @@ const toolComponents: Record<string, any> = {
   "voice-recorder": dynamic(() => import("@/components/tools/VoiceRecorder"), { ssr: false }),
   "audio-converter": dynamic(() => import("@/components/tools/AudioConverter"), { ssr: false }),
   "pdf-editor": dynamic(() => import("@/components/tools/PdfEditor"), { ssr: false }),
+  "pdf-diff": dynamic(() => import("@/components/tools/PdfDiff"), { ssr: false }),
+  "markdown-editor": dynamic(() => import("@/components/tools/MarkdownEditor"), { ssr: false }),
+  "data-diff": dynamic(() => import("@/components/tools/DataDiff"), { ssr: false }),
 };
 
 export function ToolPageClient({ slug }: { slug: string }) {

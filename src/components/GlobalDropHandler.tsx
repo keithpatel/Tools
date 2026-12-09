@@ -1,19 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FileUp, X } from "lucide-react";
-import { tools } from "@/data/tools";
-import { inferTypeFromFile, getCompatibleTargets } from "@/data/workflow";
+import { ArrowRight, FileUp, X } from "lucide-react";
+import { tools, getToolBySlug } from "@/data/tools";
+import { analyzeDroppedFiles, type FileDetectionResult } from "@/lib/smartDetect";
 import { useDropQueue } from "@/lib/useDropQueue";
-import { getToolBySlug } from "@/data/tools";
 
-/** Global drag-drop: drop a file anywhere outside a DropZone → suggest compatible tools. */
+/** Global drag-drop: drop a file anywhere outside a DropZone → smart-detect & suggest compatible tools. */
 export function GlobalDropHandler() {
   const router = useRouter();
   const { push } = useDropQueue();
   const [staged, setStaged] = useState<File[] | null>(null);
+  const [detection, setDetection] = useState<FileDetectionResult | null>(null);
   const [dragging, setDragging] = useState(false);
+
+  useEffect(() => {
+    if (!detection?.suggestions?.length) return;
+    for (const { slug } of detection.suggestions.slice(0, 6)) {
+      router.prefetch(`/tools/${slug}`);
+    }
+  }, [detection, router]);
 
   useEffect(() => {
     let depth = 0;
@@ -41,6 +49,7 @@ export function GlobalDropHandler() {
       setDragging(false);
       depth = 0;
       setStaged(files);
+      void analyzeDroppedFiles(files).then(setDetection);
     };
     const onDragOver = (e: DragEvent) => {
       const t = e.target as HTMLElement | null;
@@ -60,16 +69,17 @@ export function GlobalDropHandler() {
 
   if (!dragging && !staged) return null;
 
-  const type = staged?.[0] ? inferTypeFromFile(staged[0]) : null;
-  const slugs = type ? getCompatibleTargets(type).slice(0, 6) : [];
+  const dismiss = () => {
+    setStaged(null);
+    setDetection(null);
+  };
 
-  const go = (slug: string) => {
+  const go = () => {
     if (staged) {
       push(staged);
       window.dispatchEvent(new CustomEvent("tool-drop-queue"));
     }
-    setStaged(null);
-    router.push(`/tools/${slug}`);
+    dismiss();
   };
 
   return (
@@ -82,31 +92,52 @@ export function GlobalDropHandler() {
         </div>
       )}
       {staged && (
-        <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-4 bg-black/40" role="dialog" aria-label="Choose a tool for dropped file">
-          <div className="w-full max-w-md bg-surface-raised border border-border rounded-2xl shadow-2xl p-5">
+        <div
+          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-4 bg-black/40 backdrop-blur-[1px]"
+          role="dialog"
+          aria-label="Choose a tool for dropped file"
+          onClick={dismiss}
+        >
+          <div
+            className="w-full max-w-md bg-surface-raised border border-border rounded-2xl shadow-2xl p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center gap-2 mb-1">
-              <FileUp className="w-4 h-4 text-accent" />
-              <h2 className="text-sm font-bold">
-                {staged.length} file{staged.length > 1 ? "s" : ""} detected ({type})
+              <FileUp className="w-4 h-4 text-accent shrink-0" />
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-accent/10 text-accent">
+                {detection?.detectionBadge || "..."}
+              </span>
+              <h2 className="text-sm font-bold truncate">
+                {detection?.primaryLabel || `Analyzing ${staged.length} file${staged.length > 1 ? "s" : ""}...`}
               </h2>
-              <button onClick={() => setStaged(null)} aria-label="Dismiss" className="ml-auto p-2 min-w-[36px] min-h-[36px] rounded-lg hover:bg-surface-hover cursor-pointer">
+              <button onClick={dismiss} aria-label="Dismiss" className="ml-auto p-2 min-w-[36px] min-h-[36px] rounded-lg hover:bg-surface-hover cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-xs text-text-secondary mb-3 truncate">{staged[0]?.name}</p>
-            <div className="grid gap-1.5 max-h-64 overflow-y-auto">
-              {slugs.map((slug) => {
+            <p className="text-xs text-text-secondary mb-3 truncate">
+              {detection?.subtitle || staged[0]?.name}
+            </p>
+            <div className="grid gap-1.5 max-h-72 overflow-y-auto">
+              {(detection?.suggestions || []).slice(0, 6).map(({ slug, reason }) => {
                 const t = getToolBySlug(slug);
                 if (!t) return null;
                 return (
-                  <button
+                  <Link
                     key={slug}
-                    onClick={() => go(slug)}
-                    className="flex items-center gap-2 px-3.5 py-3 rounded-xl border border-border-soft hover:border-accent/50 hover:bg-accent/5 text-sm font-medium text-left transition-all min-h-[44px] cursor-pointer"
+                    href={`/tools/${slug}`}
+                    prefetch={true}
+                    onClick={go}
+                    className="group flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-border-soft hover:border-accent/50 hover:bg-accent/5 text-left transition-all min-h-[44px] cursor-pointer"
                   >
-                    {t.name}
-                    <span className="ml-auto text-[11px] text-text-secondary">{tools.find((x) => x.slug === slug)?.category}</span>
-                  </button>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-medium group-hover:text-accent transition-colors truncate">{t.name}</div>
+                      {reason && <div className="text-[11px] text-text-secondary truncate">{reason}</div>}
+                    </div>
+                    <span className="text-[11px] text-text-secondary uppercase tracking-wider shrink-0">
+                      {tools.find((x) => x.slug === slug)?.category}
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5 text-text-secondary/50 group-hover:text-accent shrink-0" />
+                  </Link>
                 );
               })}
             </div>

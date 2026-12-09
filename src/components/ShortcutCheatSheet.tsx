@@ -16,7 +16,14 @@ export function ShortcutCheatSheet() {
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.key === "?" && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+      const target = e.target as HTMLElement | null;
+      const isEditable =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+      if (e.key === "?" && !e.metaKey && !e.ctrlKey && !isEditable) {
         e.preventDefault();
         setOpen((p) => !p);
       }

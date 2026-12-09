@@ -27,7 +27,9 @@ export function GlobalPasteHandler() {
         window.dispatchEvent(
           new CustomEvent("tool-paste-files", { detail: { files } })
         );
-        showToast(`Pasted ${files.length} file${files.length > 1 ? "s" : ""} from clipboard`);
+        if (window.location.pathname !== "/") {
+          showToast(`Pasted ${files.length} file${files.length > 1 ? "s" : ""} from clipboard`);
+        }
         return;
       }
 

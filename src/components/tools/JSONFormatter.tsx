@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ToolLayout } from "@/components/ToolLayout";
+import { useChainInput } from "@/components/ToolPageLayout";
 import { Copy, Check } from "lucide-react";
 
 export default function JSONFormatter() {
@@ -9,6 +10,22 @@ export default function JSONFormatter() {
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const chainInput = useChainInput();
+
+  useEffect(() => {
+    if (chainInput && "data" in chainInput && typeof chainInput.data === "string") {
+      setInput(chainInput.data);
+    }
+  }, [chainInput]);
+
+  useEffect(() => {
+    const onPasteText = (e: Event) => {
+      const text = (e as CustomEvent<{ text: string }>).detail?.text;
+      if (text) setInput(text);
+    };
+    window.addEventListener("tool-paste-text", onPasteText);
+    return () => window.removeEventListener("tool-paste-text", onPasteText);
+  }, []);
 
   const format = () => {
     setError("");
@@ -39,14 +56,7 @@ export default function JSONFormatter() {
   };
 
   return (
-    <ToolLayout
-      title="JSON Formatter"
-      description="Format, validate, and minify JSON data."
-      faq={[
-        { q: "Is my JSON data sent to a server?", a: "No, all processing happens locally in your browser." },
-        { q: "What counts as valid JSON?", a: "JSON must follow the ECMA-404 specification. Trailing commas are not allowed." },
-      ]}
-    >
+    <ToolLayout>
       <textarea
         className="w-full h-48 p-4 border border-border rounded-lg bg-surface resize-y focus:outline-none focus:ring-2 focus:ring-accent font-mono text-sm"
         placeholder='Enter JSON here...'

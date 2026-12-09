@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import * as LucideIcons from "lucide-react";
 import { tools, categories, getToolsByCategory, type CategoryId } from "@/data/tools";
+import { ToolIcon } from "@/components/ToolIcon";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -21,7 +22,6 @@ function MobileSheet({
   siblings: typeof tools;
 }) {
   const [searchQuery, setSearchQuery] = useState("");
-  const CatIcon = (LucideIcons as any)[cat.icon] || LucideIcons.Folder;
   const filteredTools = searchQuery
     ? tools.filter(
         (t) =>
@@ -62,7 +62,7 @@ function MobileSheet({
             <div className="px-4 pb-3 flex items-center justify-between border-b border-border shrink-0">
               <div className="flex items-center gap-2">
                 <div className="p-1.5 rounded-lg" style={{ backgroundColor: `${cat.color}12` }}>
-                  <CatIcon className="w-4 h-4" style={{ color: cat.color }} />
+                  <ToolIcon name={cat.icon} fallback="folder" className="w-4 h-4" style={{ color: cat.color }} />
                 </div>
                 <div>
                   <h2 className="text-sm font-heading font-bold text-text-primary">{cat.label} Tools</h2>
@@ -82,7 +82,7 @@ function MobileSheet({
                 <LucideIcons.Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary pointer-events-none" />
                 <input
                   type="text"
-                  placeholder="Search 50+ offline tools..."
+                  placeholder="Search all offline tools..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-9 pr-8 py-2.5 text-base sm:text-sm rounded-xl border border-border bg-surface-raised text-text-primary focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent/50 transition-all placeholder:text-text-secondary/70"
@@ -107,7 +107,6 @@ function MobileSheet({
                   {filteredTools.length > 0 ? (
                     <div className="space-y-1">
                       {filteredTools.map((t) => {
-                        const Icon = (LucideIcons as any)[t.icon] || LucideIcons.File;
                         const active = t.slug === currentSlug;
                         return (
                           <Link
@@ -121,7 +120,7 @@ function MobileSheet({
                                 : "text-text-secondary hover:bg-surface-hover hover:text-text-primary"
                             )}
                           >
-                            <Icon className="w-4 h-4 shrink-0" />
+                            <ToolIcon name={t.icon} className="w-4 h-4 shrink-0" />
                             <div className="min-w-0">
                               <div className="font-medium truncate">{t.name}</div>
                               <div className="text-xs opacity-80 truncate">{t.description}</div>
@@ -144,7 +143,6 @@ function MobileSheet({
                     </h3>
                     <nav className="space-y-1" aria-label="Category tools">
                       {siblings.map((s) => {
-                        const Icon = (LucideIcons as any)[s.icon] || LucideIcons.File;
                         const active = s.slug === currentSlug;
                         return (
                           <Link
@@ -159,7 +157,7 @@ function MobileSheet({
                             )}
                             aria-current={active ? "page" : undefined}
                           >
-                            <Icon className="w-4.5 h-4.5 shrink-0" />
+                            <ToolIcon name={s.icon} className="w-[18px] h-[18px] shrink-0" />
                             <span className="truncate">{s.name}</span>
                           </Link>
                         );
@@ -174,7 +172,6 @@ function MobileSheet({
                       {categories
                         .filter((c) => c.id !== cat.id)
                         .map((c) => {
-                          const Icon = (LucideIcons as any)[c.icon] || LucideIcons.Folder;
                           return (
                             <Link
                               key={c.id}
@@ -182,7 +179,7 @@ function MobileSheet({
                               onClick={onClose}
                               className="flex items-center gap-2 p-2 rounded-xl bg-surface border border-border text-xs text-text-secondary hover:text-text-primary hover:border-accent/30 transition-all active:scale-97"
                             >
-                              <Icon className="w-3.5 h-3.5" style={{ color: c.color }} />
+                              <ToolIcon name={c.icon} fallback="folder" className="w-3.5 h-3.5" style={{ color: c.color }} />
                               <span className="truncate">{c.label}</span>
                             </Link>
                           );
@@ -206,7 +203,6 @@ export function CategorySidebar({ currentSlug }: { currentSlug: string }) {
   if (!tool) return null;
 
   const cat = categories.find((c) => c.id === tool.category)!;
-  const CatIcon = (LucideIcons as any)[cat.icon] || LucideIcons.Folder;
   const siblings = getToolsByCategory(tool.category as CategoryId);
 
   return (
@@ -220,7 +216,7 @@ export function CategorySidebar({ currentSlug }: { currentSlug: string }) {
         >
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg" style={{ backgroundColor: `${cat.color}12` }}>
-              <CatIcon className="w-4 h-4" style={{ color: cat.color }} />
+              <ToolIcon name={cat.icon} fallback="folder" className="w-4 h-4" style={{ color: cat.color }} />
             </div>
             <span className="font-bold">{cat.label} Tools</span>
           </div>
@@ -250,7 +246,7 @@ export function CategorySidebar({ currentSlug }: { currentSlug: string }) {
           </Link>
           <div className="flex items-center gap-2 mb-3">
             <div className="p-1.5 rounded-lg" style={{ backgroundColor: `${cat.color}12` }}>
-              <CatIcon className="w-4 h-4" style={{ color: cat.color }} />
+              <ToolIcon name={cat.icon} fallback="folder" className="w-4 h-4" style={{ color: cat.color }} />
             </div>
             <span className="text-xs font-heading font-semibold uppercase tracking-wider" style={{ color: cat.color }}>
               {cat.label}
@@ -258,7 +254,6 @@ export function CategorySidebar({ currentSlug }: { currentSlug: string }) {
           </div>
           <nav className="space-y-0.5" aria-label="Category tools">
             {siblings.map((s) => {
-              const Icon = (LucideIcons as any)[s.icon] || LucideIcons.File;
               const active = s.slug === currentSlug;
               return (
                 <Link
@@ -275,7 +270,7 @@ export function CategorySidebar({ currentSlug }: { currentSlug: string }) {
                   {active && (
                     <span aria-hidden="true" className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-full bg-accent" />
                   )}
-                  <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <ToolIcon name={s.icon} className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{s.name}</span>
                 </Link>
               );

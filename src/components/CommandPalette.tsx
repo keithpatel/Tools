@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import * as LucideIcons from "lucide-react";
 import { tools, categories } from "@/data/tools";
 import { type HistoryEntry } from "@/lib/useHistory";
+import { ToolIcon } from "@/components/ToolIcon";
 
 const RECENT_KEY = "multitool-cmd-recent";
 
@@ -171,7 +172,6 @@ export function CommandPalette({
                   <Command.Group heading="Recent">
                     {recentTools.map((tool) => {
                       const cat = categories.find((c) => c.id === tool.category)!;
-                      const Icon = (LucideIcons as any)[tool.icon] || LucideIcons.File;
                       return (
                         <Command.Item
                           key={tool.slug}
@@ -179,7 +179,7 @@ export function CommandPalette({
                           className="flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-sm cursor-pointer aria-selected:bg-accent/10 aria-selected:text-accent min-h-[44px] transition-colors duration-150"
                         >
                           <span className="flex items-center justify-center w-8 h-8 rounded-[10px] shrink-0" style={{ backgroundColor: `${cat.color}14` }}>
-                            <Icon className="w-4 h-4" style={{ color: cat.color }} aria-hidden="true" />
+                            <ToolIcon name={tool.icon} className="w-[18px] h-[18px]" style={{ color: cat.color }} />
                           </span>
                           <span className="truncate font-medium">{tool.name}</span>
                           <span className="ml-auto text-[10px] font-semibold uppercase tracking-wider opacity-70 shrink-0" style={{ color: cat.color }}>
@@ -215,7 +215,6 @@ export function CommandPalette({
                   return (
                     <Command.Group key={cat.id} heading={cat.label}>
                       {items.map((tool) => {
-                        const Icon = (LucideIcons as any)[tool.icon] || LucideIcons.File;
                         return (
                           <Command.Item
                             key={tool.slug}
@@ -223,7 +222,7 @@ export function CommandPalette({
                             className="flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-sm cursor-pointer aria-selected:bg-accent/10 aria-selected:text-accent min-h-[44px] transition-colors duration-150"
                           >
                             <span className="flex items-center justify-center w-8 h-8 rounded-[10px] shrink-0" style={{ backgroundColor: `${cat.color}14` }}>
-                              <Icon className="w-4 h-4" style={{ color: cat.color }} aria-hidden="true" />
+                              <ToolIcon name={tool.icon} className="w-[18px] h-[18px]" style={{ color: cat.color }} />
                             </span>
                             <span className="truncate font-medium">{tool.name}</span>
                           </Command.Item>

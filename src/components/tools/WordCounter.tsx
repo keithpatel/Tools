@@ -1,10 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ToolLayout } from "@/components/ToolLayout";
+import { useChainInput } from "@/components/ToolPageLayout";
 
 export default function WordCounter() {
   const [text, setText] = useState("");
+  const chainInput = useChainInput();
+
+  useEffect(() => {
+    if (chainInput && "data" in chainInput && typeof chainInput.data === "string") {
+      setText(chainInput.data);
+    }
+  }, [chainInput]);
+
+  useEffect(() => {
+    const onPasteText = (e: Event) => {
+      const incoming = (e as CustomEvent<{ text: string }>).detail?.text;
+      if (incoming) setText(incoming);
+    };
+    window.addEventListener("tool-paste-text", onPasteText);
+    return () => window.removeEventListener("tool-paste-text", onPasteText);
+  }, []);
 
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
   const charsWithSpaces = text.length;
@@ -17,14 +34,7 @@ export default function WordCounter() {
     : text.length > 0 ? 1 : 0;
 
   return (
-    <ToolLayout
-      title="Word Counter"
-      description="Count words, characters, sentences, and paragraphs in your text."
-      faq={[
-        { q: "Does it count in real time?", a: "Yes, all counts update live as you type or paste text." },
-        { q: "What counts as a word?", a: "Any sequence of characters separated by whitespace." },
-      ]}
-    >
+    <ToolLayout>
       <textarea
         className="w-full h-48 p-4 border border-border rounded-lg bg-surface resize-y focus:outline-none focus:ring-2 focus:ring-accent"
         placeholder="Paste or type your text here..."

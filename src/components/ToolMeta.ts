@@ -1853,5 +1853,43 @@ export const toolMeta: Record<string, ToolMeta> = {
     benefits: ["Many inputs", "16-bit WAV", "Info display", "Chains to trimmer"],
     faq: [{ q: "Why WAV?", a: "WAV is lossless and works everywhere for editing." }],
   }),
+  "pdf-diff": make("Visual PDF Diff", {
+    title: "Visual PDF Diff – Compare Two PDFs Online Free | MultiTool",
+    description: "Compare two PDF documents page-by-page with side-by-side rendering and red pixel-difference highlighting directly in your browser.",
+    ogTitle: "Visual PDF Diff – Compare Two PDFs Online Free | MultiTool",
+    ogDesc: "Side-by-side PDF page comparison & visual diff overlay, 100% private.",
+    body: ["Spot layout shifts, text edits, and visual changes between two versions of a PDF without uploading confidential documents.", "Renders each page locally with PDF.js and computes a pixel-level difference overlay with percentage change."],
+    howTo: ["Upload Original PDF (A) and Revised PDF (B)", "Step through pages with Prev/Next controls", "Toggle the red diff overlay to inspect changes"],
+    benefits: ["Side-by-side page rendering", "Red pixel-difference overlay", "Exact difference percentage", "100% private in-browser"],
+    faq: [
+      { q: "Are my PDFs uploaded for comparison?", a: "No. Both PDFs are rendered and compared locally in your browser." },
+      { q: "What if the two PDFs have different page counts?", a: "Missing pages are clearly indicated while matching pages are compared side-by-side." },
+    ],
+  }),
+  "markdown-editor": make("Markdown Live Editor", {
+    title: "Markdown Live Editor – Write & Export PDF/HTML Free | MultiTool",
+    description: "Write Markdown with instant live HTML preview, HTML-to-Markdown import, and one-click export to PDF, HTML, or .MD in your browser.",
+    ogTitle: "Markdown Live Editor – Write & Export PDF/HTML Free | MultiTool",
+    ogDesc: "Split-pane Markdown editor with live preview and PDF/HTML export.",
+    body: ["Draft READMEs, documentation, and notes in a fast split-pane Markdown editor with real-time HTML preview.", "Paste HTML to convert it into Markdown automatically, or export your finished document as PDF, HTML, or .MD."],
+    howTo: ["Type or paste Markdown (or HTML) in the left editor", "Review the live formatted preview on the right", "Export as PDF, HTML, .MD, or copy the HTML"],
+    benefits: ["Real-time split-pane preview", "Automatic HTML-to-Markdown paste", "One-click PDF export", "Works offline"],
+    faq: [
+      { q: "Can I export my Markdown directly to PDF?", a: "Yes. Click Export PDF to generate a clean multi-page PDF locally using pdf-lib." },
+      { q: "Is my text saved or sent anywhere?", a: "No. Everything stays in your browser." },
+    ],
+  }),
+  "data-diff": make("Structured Data Diff", {
+    title: "Structured Data Diff – Compare JSON, YAML & XML | MultiTool",
+    description: "Semantically compare JSON, YAML, and XML configs with automatic key sorting and color-coded line diffs in your browser.",
+    ogTitle: "Structured Data Diff – Compare JSON, YAML & XML | MultiTool",
+    ogDesc: "Semantic JSON, YAML & XML diff with normalized key ordering.",
+    body: ["Traditional text diffs get noisy when JSON or YAML keys are reordered. Structured Data Diff parses and normalizes keys alphabetically before comparing.", "Auto-detects JSON, YAML, and XML and highlights added and removed lines clearly."],
+    howTo: ["Paste your original and modified JSON, YAML, or XML", "Leave format on Auto or pick a specific parser", "Inspect the normalized semantic diff below"],
+    benefits: ["Ignores key-order noise", "Supports JSON, YAML, and XML", "Added/removed line counts", "100% client-side"],
+    faq: [
+      { q: "Why normalize keys before diffing?", a: "Sorting keys ensures you only see real value or structural changes rather than formatting or property-order differences." },
+    ],
+  }),
 };
 

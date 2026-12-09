@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "./ThemeProvider";
 import { CommandPalette } from "./CommandPalette";
 import { Wordmark } from "./Wordmark";
+import { ToolIcon } from "./ToolIcon";
 import * as LucideIcons from "lucide-react";
 import { tools, categories } from "@/data/tools";
 import { cn } from "@/lib/utils";
@@ -151,9 +152,8 @@ export function GlobalNav() {
             </button>
 
             {menuOpen && (
-              <div className="absolute top-full left-0 mt-1 w-[600px] bg-surface-raised rounded-xl shadow-xl border border-border p-4 grid grid-cols-5 gap-4 z-50">
+              <div className="absolute top-full left-0 mt-1 w-[720px] max-h-[75vh] overflow-y-auto bg-surface-raised rounded-xl shadow-xl border border-border p-4 grid grid-cols-4 gap-4 z-50">
                 {categories.map((cat) => {
-                  const CatIcon = (LucideIcons as any)[cat.icon] || LucideIcons.Folder;
                   const items = tools.filter((t) => t.category === cat.id);
                   return (
                     <div key={cat.id}>
@@ -163,20 +163,19 @@ export function GlobalNav() {
                         style={{ color: cat.color }}
                         onClick={() => setMenuOpen(false)}
                       >
-                        <CatIcon className="w-3.5 h-3.5" />
+                        <ToolIcon name={cat.icon} fallback="folder" className="w-4 h-4" />
                         {cat.label}
                       </Link>
                       <ul className="space-y-0.5">
                         {items.map((t) => {
-                          const Icon = (LucideIcons as any)[t.icon] || LucideIcons.File;
                           return (
                             <li key={t.id}>
                               <Link
                                 href={`/tools/${t.slug}`}
-                                className="flex items-center gap-1.5 px-1.5 py-1 rounded-md text-xs text-text-secondary hover:bg-surface-hover hover:text-accent transition-colors"
+                                className="flex items-center gap-2 px-1.5 py-1.5 rounded-md text-xs text-text-secondary hover:bg-surface-hover hover:text-accent transition-colors"
                                 onClick={() => setMenuOpen(false)}
                               >
-                                <Icon className="w-3 h-3 shrink-0" />
+                                <ToolIcon name={t.icon} className="w-3.5 h-3.5 shrink-0" />
                                 <span className="truncate">{t.name}</span>
                               </Link>
                             </li>
@@ -192,6 +191,16 @@ export function GlobalNav() {
 
           {/* Global actions */}
           <div className="flex items-center gap-1.5 ml-auto">
+            <button
+              type="button"
+              onClick={openSearch}
+              className="flex items-center gap-2 text-xs text-text-secondary border border-border-soft bg-surface hover:border-accent/40 hover:text-text-primary rounded-full px-3 py-1.5 min-h-[36px] transition-all cursor-pointer"
+              aria-label="Search tools (Ctrl+K)"
+            >
+              <LucideIcons.Search className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Search tools...</span>
+              <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono bg-surface-hover rounded border border-border-soft">⌘K</kbd>
+            </button>
             <Link
               href="/about"
               className={cn(
@@ -615,7 +624,7 @@ export function GlobalNav() {
             onClick={() => openDrawer("menu")}
             aria-expanded={mobileNavOpen && drawerIntent === "menu"}
             className={`flex flex-col items-center justify-center gap-0.5 flex-1 min-w-0 min-h-[52px] rounded-xl transition-colors cursor-pointer ${
-              mobileNavOpen && drawerIntent === "menu"}
+              mobileNavOpen && drawerIntent === "menu"
                 ? "bg-accent/10 text-accent font-semibold"
                 : "text-text-secondary hover:text-text-primary active:bg-surface-hover"
             }`}

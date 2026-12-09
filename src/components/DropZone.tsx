@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useRef, useState, useEffect } from "react";
-import { Upload, Camera, ImagePlus, FileUp } from "lucide-react";
+import { Upload, Camera, ImagePlus, FileUp, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { generateSampleFile, supportsSampleFile } from "@/lib/sampleFiles";
 
 export function DropZone({
   onFiles,
@@ -23,6 +24,23 @@ export function DropZone({
   const cameraRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [accepted, setAccepted] = useState(false);
+  const [loadingSample, setLoadingSample] = useState(false);
+  const hasSample = supportsSampleFile(accept);
+
+  const handleSample = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (loadingSample) return;
+    setLoadingSample(true);
+    try {
+      const f = await generateSampleFile(accept);
+      if (f) {
+        flashAccepted();
+        onFiles([f]);
+      }
+    } finally {
+      setLoadingSample(false);
+    }
+  };
 
   const isImagePicker = accept?.includes("image") || false;
 
@@ -165,14 +183,34 @@ export function DropZone({
         </div>
         <p className="text-[15px] font-semibold tracking-tight text-text-primary">{label || "Drop files here or click to browse"}</p>
         <p className="text-xs text-text-secondary">Your files stay on this device — nothing is uploaded</p>
-        <div className="flex items-center gap-2 mt-1.5">
-          {accept && (
-            <span className="text-xs text-text-secondary/70">Accepts {accept.replace(/,/g, ", ")}</span>
-          )}
-          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-surface-hover border border-border-soft text-text-secondary">
-            or Ctrl+V
+        <div className="flex flex-wrap items-center justify-center gap-1.5 mt-2">
+          {accept &&
+            accept
+              .split(",")
+              .slice(0, 5)
+              .map((ext) => (
+                <span
+                  key={ext}
+                  className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-surface-hover border border-border-soft text-text-secondary uppercase"
+                >
+                  {ext.trim().replace(/^image\//, "").replace(/^application\//, "")}
+                </span>
+              ))}
+          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-brand-50 dark:bg-brand-950 border border-brand-200/60 dark:border-brand-800/60 text-accent">
+            Ctrl+V / ⌘V
           </span>
         </div>
+        {hasSample && (
+          <button
+            type="button"
+            onClick={handleSample}
+            disabled={loadingSample}
+            className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-soft bg-surface hover:border-accent/40 hover:text-accent text-xs font-medium text-text-secondary transition-colors cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+            {loadingSample ? "Generating sample..." : "Try with sample file"}
+          </button>
+        )}
       </div>
 
       {/* Standard file input (shared on desktop + mobile) */}

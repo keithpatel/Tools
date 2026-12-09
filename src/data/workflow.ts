@@ -56,11 +56,13 @@ const chains: Record<WorkflowOutputType, string[]> = {
     "reorder-pdf",
     "redact-pdf",
     "pdf-editor",
+    "pdf-diff",
     "merge-pdf",
   ],
   text: [
     "word-counter",
     "case-converter",
+    "markdown-editor",
     "markdown-to-html",
     "html-to-markdown",
     "text-diff-checker",
@@ -80,7 +82,7 @@ const chains: Record<WorkflowOutputType, string[]> = {
     "yaml-converter",
     "xml-formatter",
   ],
-  json: ["json-to-csv", "json-formatter", "yaml-converter", "csv-viewer"],
+  json: ["json-formatter", "data-diff", "json-to-csv", "yaml-converter", "csv-viewer"],
   csv: ["json-to-csv", "csv-viewer", "json-formatter"],
   "file-batch": [
     "images-to-pdf",
@@ -157,5 +159,39 @@ export const collections: ToolCollection[] = [
     title: "Dev starter pack",
     description: "Format, encode, and ship faster.",
     tools: ["json-formatter", "yaml-converter", "regex-tester", "qr-code-generator"],
+  },
+];
+
+export interface WorkflowPreset {
+  id: string;
+  title: string;
+  description: string;
+  steps: string[];
+}
+
+export const workflowPresets: WorkflowPreset[] = [
+  {
+    id: "email-ready-pdf",
+    title: "Email-Ready PDF",
+    description: "Turn photos into a compressed, password-protected PDF.",
+    steps: ["images-to-pdf", "compress-pdf", "protect-pdf"],
+  },
+  {
+    id: "web-image-prep",
+    title: "Web Image Prep",
+    description: "Convert iPhone HEICs, resize, and optimize for the web.",
+    steps: ["heic-converter", "image-resizer", "image-compressor"],
+  },
+  {
+    id: "clean-share-photo",
+    title: "Clean & Watermark Photo",
+    description: "Strip GPS/EXIF metadata, watermark, and export.",
+    steps: ["exif-viewer", "watermark-adder", "image-converter"],
+  },
+  {
+    id: "docs-to-pdf",
+    title: "Docs to Polished PDF",
+    description: "Draft in Markdown, export PDF, and add page numbers.",
+    steps: ["markdown-editor", "add-page-numbers", "compress-pdf"],
   },
 ];

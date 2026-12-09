@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { ToolLayout } from "@/components/ToolLayout";
 import { DropZone } from "@/components/DropZone";
 import { FilePreview } from "@/components/FilePreview";
@@ -50,7 +50,10 @@ export default function MergePDF() {
       const out = await mergedPdf.save();
       const blob = new Blob([out as BlobPart], { type: "application/pdf" });
       setResultBlob(blob);
-      setResultUrl(URL.createObjectURL(blob));
+      setResultUrl((prev) => {
+        if (prev.startsWith("blob:")) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(blob);
+      });
       sendOutput({ type: "pdf", data: blob, filename: "merged.pdf", sourceToolSlug: "merge-pdf", createdAt: Date.now() });
     } catch {
       setError("Failed to merge PDFs. One or more files may be corrupted.");
@@ -67,7 +70,14 @@ export default function MergePDF() {
     a.click();
   };
 
+  useEffect(() => {
+    return () => {
+      if (resultUrl.startsWith("blob:")) URL.revokeObjectURL(resultUrl);
+    };
+  }, [resultUrl]);
+
   const reset = () => {
+    if (resultUrl.startsWith("blob:")) URL.revokeObjectURL(resultUrl);
     setFiles([]);
     setResultBlob(null);
     setResultUrl("");

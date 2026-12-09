@@ -3,13 +3,16 @@
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { tools, categories } from "@/data/tools";
-import { collections } from "@/data/workflow";
+import { collections, workflowPresets } from "@/data/workflow";
 import { ToolCard } from "@/components/ToolCard";
 import { useFavorites } from "@/lib/useFavorites";
 import { useHistory } from "@/lib/useHistory";
+import { searchTools } from "@/lib/toolSearch";
 import Link from "next/link";
 import * as LucideIcons from "lucide-react";
 import { HomeStructuredData } from "@/components/StructuredData";
+import { SmartDropHub } from "@/components/SmartDropHub";
+import { ToolIcon } from "@/components/ToolIcon";
 
 function HeroSearch() {
   const [query, setQuery] = useState("");
@@ -18,6 +21,14 @@ function HeroSearch() {
   const router = useRouter();
 
   useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get("q");
+      if (q) {
+        setQuery(q);
+        setFocused(true);
+      }
+    } catch {}
     const handler = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setFocused(false);
     };
@@ -25,13 +36,7 @@ function HeroSearch() {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  const filtered = query
-    ? tools.filter(
-        (t) =>
-          t.name.toLowerCase().includes(query.toLowerCase()) ||
-          t.description.toLowerCase().includes(query.toLowerCase())
-      ).slice(0, 8)
-    : [];
+  const filtered = query ? searchTools(query, 8) : [];
 
   return (
     <div ref={ref} className="relative w-full max-w-xl mx-auto">
@@ -63,14 +68,13 @@ function HeroSearch() {
         <div className="absolute top-full left-0 right-0 mt-1.5 bg-surface-raised rounded-2xl shadow-xl border border-border p-2 max-h-72 overflow-y-auto z-20">
           {filtered.map((tool) => {
             const cat = categories.find((c) => c.id === tool.category);
-            const Icon = (LucideIcons as any)[tool.icon] || LucideIcons.File;
             return (
               <button
                 key={tool.id}
                 onClick={() => { setQuery(""); setFocused(false); router.push(`/tools/${tool.slug}`); }}
                 className="flex items-center gap-3 w-full px-3.5 py-3 rounded-xl text-sm hover:bg-surface-hover transition-colors text-left min-h-[44px] cursor-pointer"
               >
-                <Icon className="w-4 h-4 shrink-0" style={{ color: cat?.color }} />
+                <ToolIcon name={tool.icon} className="w-[18px] h-[18px] shrink-0" style={{ color: cat?.color }} />
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-medium truncate">{tool.name}</div>
                 </div>
@@ -89,16 +93,25 @@ function HeroSearch() {
 }
 
 export default function HomePage() {
-  const { value: favorites } = useFavorites();
+  const { value: favorites, update: setFavorites } = useFavorites();
   const { value: history } = useHistory();
+  const [activeCategory, setActiveCategory] = useState<string>("all");
+
+  const toggleFav = (slug: string) => {
+    setFavorites((prev: string[]) =>
+      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
+    );
+  };
 
   const favTools = favorites.map((s) => tools.find((t) => t.slug === s)).filter(Boolean) as typeof tools;
   const recentSlugs = history.map((e) => e.slug);
   const recentTools = recentSlugs.map((s) => tools.find((t) => t.slug === s)).filter(Boolean) as typeof tools;
-  const grouped = categories.map((cat) => ({
-    ...cat,
-    items: tools.filter((t) => t.category === cat.id),
-  }));
+  const grouped = categories
+    .filter((cat) => activeCategory === "all" || cat.id === activeCategory)
+    .map((cat) => ({
+      ...cat,
+      items: tools.filter((t) => t.category === cat.id),
+    }));
 
   const recentAdditions = [...tools].sort((a, b) => b.id - a.id).slice(0, 8);
 
@@ -124,6 +137,7 @@ export default function HomePage() {
           </p>
           <div className="relative z-30 animate-fade-up animate-fade-up-d2">
             <HeroSearch />
+            <SmartDropHub />
           </div>
           {/* Polished stat bar */}
           <dl className="mt-6 inline-flex items-stretch divide-x divide-border-soft bg-surface/90 backdrop-blur border border-border-soft rounded-[18px] shadow-resting px-1 py-1 animate-fade-up animate-fade-up-d3 max-w-full overflow-x-auto">
@@ -160,7 +174,12 @@ export default function HomePage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {recentAdditions.map((tool) => (
-              <ToolCard key={tool.id} tool={tool} />
+              <ToolCard
+                key={tool.id}
+                tool={tool}
+                isFav={favorites.includes(tool.slug)}
+                onToggleFav={toggleFav}
+              />
             ))}
           </div>
         </section>
@@ -199,6 +218,47 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* Guided Multi-Step Workflows */}
+        <section aria-label="Guided workflows" className="mb-8 sm:mb-10">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-base font-heading font-semibold tracking-tight flex items-center gap-2 text-text-primary">
+              <span className="flex items-center justify-center w-7 h-7 rounded-[10px] bg-info-soft border border-info-border">
+                <LucideIcons.Workflow className="w-4 h-4 text-info" aria-hidden="true" />
+              </span>
+              Quick Workflows
+            </h2>
+            <span className="text-[11px] font-medium uppercase tracking-wider text-text-secondary">
+              Multi-step chains
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {workflowPresets.map((wf) => (
+              <Link
+                key={wf.id}
+                href={`/tools/${wf.steps[0]}`}
+                className="group rounded-[18px] border border-border-soft bg-surface shadow-resting hover:shadow-hover hover:border-accent/40 p-4 transition-all block"
+              >
+                <h3 className="text-sm font-bold group-hover:text-accent transition-colors">{wf.title}</h3>
+                <p className="text-xs text-text-secondary mt-0.5 mb-3">{wf.description}</p>
+                <div className="flex flex-wrap items-center gap-1 text-[11px] text-text-secondary">
+                  {wf.steps.map((stepSlug, idx) => {
+                    const st = tools.find((x) => x.slug === stepSlug);
+                    if (!st) return null;
+                    return (
+                      <span key={stepSlug} className="inline-flex items-center gap-1">
+                        <span className="px-2 py-0.5 rounded-md bg-surface-hover border border-border-soft font-medium text-text-primary">
+                          {st.name}
+                        </span>
+                        {idx < wf.steps.length - 1 && <span aria-hidden="true">→</span>}
+                      </span>
+                    );
+                  })}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {favTools.length > 0 && (
           <section className="mb-6">
             <h2 className="text-sm font-heading font-semibold flex items-center gap-2 text-amber-500 mb-3">
@@ -207,14 +267,13 @@ export default function HomePage() {
             <div className="flex overflow-x-auto gap-2 pb-1.5 -mx-4 px-4 snap-x md:flex-wrap md:overflow-visible md:mx-0 md:px-0">
               {favTools.map((tool) => {
                 const cat = categories.find((c) => c.id === tool.category)!;
-                const Icon = (LucideIcons as any)[tool.icon] || LucideIcons.File;
                 return (
                   <Link
                     key={tool.id}
                     href={`/tools/${tool.slug}`}
-                    className="flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-full border border-border-soft bg-surface text-xs hover:border-accent/40 hover:bg-accent/5 transition-all whitespace-nowrap snap-start shrink-0 min-h-[36px] sm:min-h-0"
+                    className="flex items-center gap-2 px-3.5 py-2 sm:py-1.5 rounded-full border border-border-soft bg-surface text-xs hover:border-accent/40 hover:bg-accent/5 transition-all whitespace-nowrap snap-start shrink-0 min-h-[36px] sm:min-h-0"
                   >
-                    <Icon className="w-3.5 h-3.5" style={{ color: cat.color }} />
+                    <ToolIcon name={tool.icon} className="w-4 h-4" style={{ color: cat.color }} />
                     {tool.name}
                   </Link>
                 );
@@ -231,14 +290,13 @@ export default function HomePage() {
             <div className="flex overflow-x-auto gap-2 pb-1.5 -mx-4 px-4 snap-x">
               {recentTools.map((tool) => {
                 const cat = categories.find((c) => c.id === tool.category)!;
-                const Icon = (LucideIcons as any)[tool.icon] || LucideIcons.File;
                 return (
                   <Link
                     key={tool.id}
                     href={`/tools/${tool.slug}`}
-                    className="flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-full border border-border-soft bg-surface text-xs hover:border-accent/40 hover:bg-accent/5 transition-all whitespace-nowrap snap-start shrink-0 min-h-[36px] sm:min-h-0"
+                    className="flex items-center gap-2 px-3.5 py-2 sm:py-1.5 rounded-full border border-border-soft bg-surface text-xs hover:border-accent/40 hover:bg-accent/5 transition-all whitespace-nowrap snap-start shrink-0 min-h-[36px] sm:min-h-0"
                   >
-                    <Icon className="w-3.5 h-3.5" style={{ color: cat.color }} />
+                    <ToolIcon name={tool.icon} className="w-4 h-4" style={{ color: cat.color }} />
                     {tool.name}
                   </Link>
                 );
@@ -247,19 +305,53 @@ export default function HomePage() {
           </section>
         )}
 
+        {/* Category filter pills */}
+        <nav aria-label="Filter tools by category" className="mb-6 sm:mb-8">
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
+            <button
+              type="button"
+              onClick={() => setActiveCategory("all")}
+              className={`px-3.5 py-2 rounded-full text-xs font-semibold border transition-all whitespace-nowrap shrink-0 min-h-[36px] cursor-pointer ${
+                activeCategory === "all"
+                  ? "bg-accent text-white border-accent shadow-resting"
+                  : "bg-surface border-border-soft text-text-secondary hover:text-text-primary hover:border-accent/40"
+              }`}
+            >
+              All Tools ({tools.length})
+            </button>
+            {categories.map((cat) => {
+              const count = tools.filter((t) => t.category === cat.id).length;
+              const isSelected = activeCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setActiveCategory(cat.id)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border transition-all whitespace-nowrap shrink-0 min-h-[36px] cursor-pointer ${
+                    isSelected
+                      ? "bg-accent text-white border-accent shadow-resting"
+                      : "bg-surface border-border-soft text-text-secondary hover:text-text-primary hover:border-accent/40"
+                  }`}
+                >
+                  <ToolIcon name={cat.icon} fallback="folder" className="w-4 h-4" style={!isSelected ? { color: cat.color } : undefined} />
+                  {cat.label}
+                  <span className={`text-[10px] ${isSelected ? "opacity-80" : "opacity-60"}`}>{count}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+
         {grouped.map((cat) =>
           cat.items.length > 0 ? (
             <section key={cat.id} className="mb-8 sm:mb-12" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 600px" }}>
               <div className="flex items-center justify-between mb-3 sm:mb-4">
                 <h2 className="text-base font-heading font-semibold tracking-tight flex items-center gap-2.5">
                   <span
-                    className="flex items-center justify-center w-8 h-8 rounded-[12px] border"
+                    className="flex items-center justify-center w-9 h-9 rounded-[12px] border"
                     style={{ backgroundColor: `${cat.color}14`, borderColor: `${cat.color}26`, color: cat.color }}
                   >
-                    {(() => {
-                      const CatIcon = (LucideIcons as any)[cat.icon] || LucideIcons.Folder;
-                      return <CatIcon className="w-4 h-4" aria-hidden="true" />;
-                    })()}
+                    <ToolIcon name={cat.icon} fallback="folder" className="w-[18px] h-[18px]" />
                   </span>
                   <span className="text-text-primary">{cat.label}</span>
                   <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-hover text-text-secondary">{cat.items.length}</span>
@@ -273,12 +365,57 @@ export default function HomePage() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
                 {cat.items.map((tool) => (
-                  <ToolCard key={tool.id} tool={tool} />
+                  <ToolCard
+                    key={tool.id}
+                    tool={tool}
+                    isFav={favorites.includes(tool.slug)}
+                    onToggleFav={toggleFav}
+                  />
                 ))}
               </div>
             </section>
           ) : null
         )}
+        {/* Why Professionals Choose MultiTool — SEO & Trust Section */}
+        <section aria-label="Why MultiTool" className="mt-10 sm:mt-14 pt-8 border-t border-border-soft">
+          <div className="text-center max-w-2xl mx-auto mb-6">
+            <h2 className="text-lg sm:text-xl font-heading font-bold tracking-tight text-text-primary">
+              Built for Speed, Privacy, and Everyday Work
+            </h2>
+            <p className="text-xs sm:text-sm text-text-secondary mt-1.5 leading-relaxed">
+              Every PDF, image, video, audio, and developer utility runs directly inside your browser using modern Web APIs — no queues, no watermarks, and no server uploads.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+            <div className="rounded-[18px] border border-border-soft bg-surface shadow-resting p-5">
+              <div className="w-9 h-9 rounded-[12px] bg-success-soft border border-success-border flex items-center justify-center mb-3">
+                <LucideIcons.ShieldCheck className="w-4 h-4 text-success" aria-hidden="true" />
+              </div>
+              <h3 className="text-sm font-heading font-semibold text-text-primary">Private by Architecture</h3>
+              <p className="text-xs text-text-secondary mt-1 leading-relaxed">
+                Confidential contracts, ID photos, and JSON payloads stay on your device. Nothing is ever transmitted to external servers.
+              </p>
+            </div>
+            <div className="rounded-[18px] border border-border-soft bg-surface shadow-resting p-5">
+              <div className="w-9 h-9 rounded-[12px] bg-brand-50 dark:bg-brand-950 border border-brand-200/60 dark:border-brand-800/60 flex items-center justify-center mb-3">
+                <LucideIcons.Zap className="w-4 h-4 text-accent" aria-hidden="true" />
+              </div>
+              <h3 className="text-sm font-heading font-semibold text-text-primary">Zero-Friction Workflows</h3>
+              <p className="text-xs text-text-secondary mt-1 leading-relaxed">
+                Drop or paste any file on the homepage to jump straight to the right tool, then chain outputs to the next step in one click.
+              </p>
+            </div>
+            <div className="rounded-[18px] border border-border-soft bg-surface shadow-resting p-5">
+              <div className="w-9 h-9 rounded-[12px] bg-warning-soft border border-warning-border flex items-center justify-center mb-3">
+                <LucideIcons.WifiOff className="w-4 h-4 text-warning" aria-hidden="true" />
+              </div>
+              <h3 className="text-sm font-heading font-semibold text-text-primary">Works Offline &amp; Free Forever</h3>
+              <p className="text-xs text-text-secondary mt-1 leading-relaxed">
+                No accounts, no paywalls, and no daily file limits. Install as a web app and keep working even without an internet connection.
+              </p>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

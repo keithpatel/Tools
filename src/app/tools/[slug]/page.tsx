@@ -16,7 +16,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const meta = toolMeta[slug];
   const title = meta?.title || `${tool.name} — Free Online Tool | MultiTool`;
-  const description = meta?.description || tool.description;
+  const baseDesc = meta?.description || tool.description;
+  const description =
+    baseDesc.length >= 110
+      ? baseDesc
+      : `${baseDesc} Free, fast, and 100% private in-browser ${tool.category} tool — no uploads, no watermarks, works offline.`;
   const url = toolUrl(slug);
 
   return {
@@ -24,7 +28,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     // so the layout template must not append it a second time.
     title: { absolute: title },
     description,
-    keywords: [tool.name, `${tool.name} online`, `free ${tool.name.toLowerCase()}`, `${tool.category} tool`, "no signup", "no upload", "browser tool"],
+    keywords: [
+      tool.name,
+      `${tool.name} online`,
+      `free ${tool.name.toLowerCase()}`,
+      `how to ${tool.name.toLowerCase()}`,
+      `${tool.name.toLowerCase()} without uploading`,
+      `${tool.category} tool`,
+      "no signup",
+      "no upload",
+      "browser tool",
+    ],
     alternates: { canonical: url },
     robots: { index: true, follow: true },
     openGraph: {
