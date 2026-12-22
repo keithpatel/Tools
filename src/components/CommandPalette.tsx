@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { Command } from "cmdk";
 import { useRouter } from "next/navigation";
-import * as LucideIcons from "lucide-react";
+import { Clock, Search, SearchX } from "lucide-react";
 import { tools, categories } from "@/data/tools";
 import { type HistoryEntry } from "@/lib/useHistory";
 import { ToolIcon } from "@/components/ToolIcon";
@@ -120,7 +120,7 @@ export function CommandPalette({
           className="flex items-center gap-2 text-xs text-text-secondary border border-border rounded-lg px-2.5 sm:px-3 py-1.5 hover:border-accent/40 transition-colors min-h-[36px] sm:min-h-0"
           aria-label="Open command palette"
         >
-          <LucideIcons.Search className="w-3.5 h-3.5" />
+          <Search className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Search tools...</span>
           <kbd className="hidden sm:inline text-[10px] bg-surface-hover px-1.5 py-0.5 rounded border border-border">⌘K</kbd>
         </button>
@@ -142,7 +142,7 @@ export function CommandPalette({
             <Command label="Tool search" className="flex flex-col h-full sm:h-auto">
               <div className="flex items-center border-b border-border-soft px-3 sm:px-4 py-2.5 sm:py-3 shrink-0 gap-2">
                 <span className="flex items-center justify-center w-8 h-8 rounded-[10px] bg-brand-50 dark:bg-brand-950 shrink-0">
-                  <LucideIcons.Search className="w-4 h-4 text-accent" aria-hidden="true" />
+                  <Search className="w-4 h-4 text-accent" aria-hidden="true" />
                 </span>
                 <Command.Input
                   autoFocus
@@ -162,7 +162,7 @@ export function CommandPalette({
                 <Command.Empty>
                   <div className="text-center py-10 px-4">
                     <span className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-surface-hover mb-3">
-                      <LucideIcons.SearchX className="w-5 h-5 text-text-secondary" aria-hidden="true" />
+                      <SearchX className="w-5 h-5 text-text-secondary" aria-hidden="true" />
                     </span>
                     <p className="text-sm font-semibold text-text-primary">No tools found</p>
                     <p className="text-xs text-text-secondary mt-1">Try a different keyword or browse categories.</p>
@@ -200,7 +200,7 @@ export function CommandPalette({
                           onSelect={() => run(tool.slug)}
                           className="flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-sm cursor-pointer aria-selected:bg-accent/10 aria-selected:text-accent min-h-[44px] transition-colors duration-150"
                         >
-                          <LucideIcons.Clock className="w-4 h-4 text-text-secondary shrink-0" aria-hidden="true" />
+                          <Clock className="w-4 h-4 text-text-secondary shrink-0" aria-hidden="true" />
                           <span className="truncate font-medium">{tool.name}</span>
                           <span className="ml-auto text-[10px] font-semibold uppercase tracking-wider opacity-70 shrink-0" style={{ color: cat.color }}>
                             {cat.label}

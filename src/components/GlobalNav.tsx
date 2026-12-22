@@ -7,7 +7,21 @@ import { useTheme } from "./ThemeProvider";
 import { CommandPalette } from "./CommandPalette";
 import { Wordmark } from "./Wordmark";
 import { ToolIcon } from "./ToolIcon";
-import * as LucideIcons from "lucide-react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Grid3x3,
+  House,
+  Menu,
+  Moon,
+  Search,
+  Star,
+  Sun,
+  Workflow,
+  X,
+} from "lucide-react";
 import { tools, categories } from "@/data/tools";
 import { cn } from "@/lib/utils";
 import { useFavorites } from "@/lib/useFavorites";
@@ -146,9 +160,9 @@ export function GlobalNav() {
                     : "text-text-secondary hover:text-text-primary hover:bg-surface-hover"
               )}
             >
-              <LucideIcons.Grid3x3 className="w-4 h-4" aria-hidden="true" />
+              <Grid3x3 className="w-4 h-4" aria-hidden="true" />
               <span>Tools</span>
-              <LucideIcons.ChevronDown className={cn("w-3.5 h-3.5 transition-transform duration-200", menuOpen && "rotate-180")} />
+              <ChevronDown className={cn("w-3.5 h-3.5 transition-transform duration-200", menuOpen && "rotate-180")} />
             </button>
 
             {menuOpen && (
@@ -197,10 +211,29 @@ export function GlobalNav() {
               className="flex items-center gap-2 text-xs text-text-secondary border border-border-soft bg-surface hover:border-accent/40 hover:text-text-primary rounded-full px-3 py-1.5 min-h-[36px] transition-all cursor-pointer"
               aria-label="Search tools (Ctrl+K)"
             >
-              <LucideIcons.Search className="w-3.5 h-3.5" aria-hidden="true" />
+              <Search className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Search tools...</span>
               <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono bg-surface-hover rounded border border-border-soft">⌘K</kbd>
             </button>
+            <Link
+              href="/pipeline"
+              className={cn(
+                "hidden lg:inline-flex items-center gap-1.5 text-sm font-medium px-3 py-2 rounded-full min-h-[40px] transition-all duration-200 ease-out",
+                pathname === "/pipeline" ? "bg-accent/10 text-accent" : "text-text-secondary hover:text-text-primary hover:bg-surface-hover"
+              )}
+            >
+              <Workflow className="w-4 h-4" aria-hidden="true" />
+              Pipeline
+            </Link>
+            <Link
+              href="/offline"
+              className={cn(
+                "hidden xl:inline-flex items-center text-sm font-medium px-3 py-2 rounded-full min-h-[40px] transition-all duration-200 ease-out",
+                pathname === "/offline" ? "bg-accent/10 text-accent" : "text-text-secondary hover:text-text-primary hover:bg-surface-hover"
+              )}
+            >
+              Offline
+            </Link>
             <Link
               href="/about"
               className={cn(
@@ -215,7 +248,7 @@ export function GlobalNav() {
               className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-[12px] hover:bg-surface-hover transition-all duration-200 ease-out cursor-pointer"
               aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             >
-              {theme === "dark" ? <LucideIcons.Sun className="w-4 h-4" /> : <LucideIcons.Moon className="w-4 h-4" />}
+              {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
           </div>
         </div>
@@ -228,7 +261,7 @@ export function GlobalNav() {
               className="flex items-center gap-1.5 text-text-primary hover:text-accent active:scale-95 transition-all py-1.5 min-h-[44px]"
               aria-label={`Go back to ${mobileTitle}`}
             >
-              <LucideIcons.ChevronLeft className="w-5 h-5 shrink-0" />
+              <ChevronLeft className="w-5 h-5 shrink-0" />
               <span className="font-heading font-semibold text-sm max-w-[150px] sm:max-w-[200px] truncate">{mobileTitle}</span>
             </Link>
           ) : (
@@ -242,7 +275,7 @@ export function GlobalNav() {
               className="p-2.5 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover active:scale-90 transition-all min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
               aria-label="Search all tools"
             >
-              <LucideIcons.Search className="w-5 h-5" />
+              <Search className="w-5 h-5" />
             </button>
 
             {/* Quick theme toggle */}
@@ -251,7 +284,7 @@ export function GlobalNav() {
               className="p-2.5 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover active:scale-90 transition-all min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
               aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             >
-              {theme === "dark" ? <LucideIcons.Sun className="w-5 h-5" /> : <LucideIcons.Moon className="w-5 h-5" />}
+              {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
             </button>
 
             {/* Mobile menu trigger */}
@@ -262,7 +295,7 @@ export function GlobalNav() {
               className="p-2.5 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover active:scale-90 transition-all min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
               aria-label="Open mobile menu"
             >
-              <LucideIcons.Menu className="w-5 h-5" />
+              <Menu className="w-5 h-5" />
             </button>
           </div>
         </div>
@@ -304,7 +337,7 @@ export function GlobalNav() {
                     className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-surface-hover text-text-secondary hover:text-text-primary transition-all cursor-pointer"
                     aria-label="Close menu"
                   >
-                    <LucideIcons.X className="w-5 h-5" />
+                    <X className="w-5 h-5" />
                   </button>
                 </div>
 
@@ -317,7 +350,7 @@ export function GlobalNav() {
                       drawerIntent === "menu" ? "bg-accent text-white shadow-xs" : "text-text-secondary hover:text-text-primary"
                     )}
                   >
-                    <LucideIcons.Grid3x3 className="w-3.5 h-3.5" />
+                    <Grid3x3 className="w-3.5 h-3.5" />
                     <span>Categories</span>
                   </button>
                   <button
@@ -327,7 +360,7 @@ export function GlobalNav() {
                       drawerIntent === "favorites" ? "bg-accent text-white shadow-xs" : "text-text-secondary hover:text-text-primary"
                     )}
                   >
-                    <LucideIcons.Star className="w-3.5 h-3.5" />
+                    <Star className="w-3.5 h-3.5" />
                     <span>Favorites</span>
                     {favoriteTools.length > 0 && <span className="text-[10px] opacity-80">({favoriteTools.length})</span>}
                   </button>
@@ -338,7 +371,7 @@ export function GlobalNav() {
                       drawerIntent === "recent" ? "bg-accent text-white shadow-xs" : "text-text-secondary hover:text-text-primary"
                     )}
                   >
-                    <LucideIcons.Clock className="w-3.5 h-3.5" />
+                    <Clock className="w-3.5 h-3.5" />
                     <span>Recent</span>
                     {recentTools.length > 0 && <span className="text-[10px] opacity-80">({recentTools.length})</span>}
                   </button>
@@ -346,7 +379,7 @@ export function GlobalNav() {
 
                 {/* Drawer Search Input */}
                 <div className="relative mb-3 shrink-0">
-                  <LucideIcons.Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary pointer-events-none" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary pointer-events-none" />
                   <input
                     ref={searchInputRef}
                     type="text"
@@ -361,7 +394,7 @@ export function GlobalNav() {
                       className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary p-1 min-w-[32px] min-h-[32px] flex items-center justify-center hover:text-text-primary"
                       aria-label="Clear filter"
                     >
-                      <LucideIcons.X className="w-4 h-4" />
+                      <X className="w-4 h-4" />
                     </button>
                   )}
                 </div>
@@ -377,7 +410,6 @@ export function GlobalNav() {
                       {filteredTools.length > 0 ? (
                         <div className="space-y-1.5">
                           {filteredTools.map((t) => {
-                            const Icon = (LucideIcons as any)[t.icon] || LucideIcons.File;
                             return (
                               <Link
                                 key={t.id}
@@ -385,7 +417,7 @@ export function GlobalNav() {
                                 onClick={() => setMobileNavOpen(false)}
                                 className="flex items-center gap-3 p-3 rounded-xl text-sm bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary transition-all active:scale-[0.98] min-h-[44px]"
                               >
-                                <Icon className="w-4 h-4 shrink-0 text-accent" />
+                                <ToolIcon name={t.icon} className="w-4 h-4 shrink-0 text-accent" />
                                 <div className="min-w-0">
                                   <div className="font-semibold truncate text-text-primary">{t.name}</div>
                                   <div className="text-xs opacity-75 truncate">{t.description}</div>
@@ -404,13 +436,12 @@ export function GlobalNav() {
                     /* Dedicated Favorites View */
                     <div>
                       <h3 className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-2 flex items-center gap-1.5">
-                        <LucideIcons.Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+                        <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
                         <span>Saved Favorites ({favoriteTools.length})</span>
                       </h3>
                       {favoriteTools.length > 0 ? (
                         <div className="space-y-1.5">
                           {favoriteTools.map((t) => {
-                            const Icon = (LucideIcons as any)[t.icon] || LucideIcons.File;
                             return (
                               <div
                                 key={t.id}
@@ -421,7 +452,7 @@ export function GlobalNav() {
                                   onClick={() => setMobileNavOpen(false)}
                                   className="flex items-center gap-2.5 min-w-0 flex-1 min-h-[40px]"
                                 >
-                                  <Icon className="w-4 h-4 shrink-0 text-accent" />
+                                  <ToolIcon name={t.icon} className="w-4 h-4 shrink-0 text-accent" />
                                   <span className="font-medium text-sm text-text-primary truncate">{t.name}</span>
                                 </Link>
                                 <button
@@ -429,7 +460,7 @@ export function GlobalNav() {
                                   className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center text-amber-400 hover:text-red-500 transition-colors"
                                   aria-label="Remove favorite"
                                 >
-                                  <LucideIcons.Star className="w-4 h-4 fill-amber-400" />
+                                  <Star className="w-4 h-4 fill-amber-400" />
                                 </button>
                               </div>
                             );
@@ -437,7 +468,7 @@ export function GlobalNav() {
                         </div>
                       ) : (
                         <div className="text-center py-10 px-4 bg-surface rounded-2xl border border-border space-y-2">
-                          <LucideIcons.Star className="w-8 h-8 text-amber-400/50 mx-auto" />
+                          <Star className="w-8 h-8 text-amber-400/50 mx-auto" />
                           <p className="text-sm font-semibold text-text-primary">No Favorites Yet</p>
                           <p className="text-xs text-text-secondary">
                             Tap the star icon on any tool card to keep your most-used tools handy here.
@@ -449,13 +480,12 @@ export function GlobalNav() {
                     /* Dedicated Recent History View */
                     <div>
                       <h3 className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-2 flex items-center gap-1.5">
-                        <LucideIcons.Clock className="w-3.5 h-3.5 text-accent" />
+                        <Clock className="w-3.5 h-3.5 text-accent" />
                         <span>Recently Used Tools ({recentTools.length})</span>
                       </h3>
                       {recentTools.length > 0 ? (
                         <div className="space-y-1.5">
                           {recentTools.map((t) => {
-                            const Icon = (LucideIcons as any)[t.icon] || LucideIcons.File;
                             return (
                               <Link
                                 key={t.id}
@@ -463,19 +493,19 @@ export function GlobalNav() {
                                 onClick={() => setMobileNavOpen(false)}
                                 className="flex items-center gap-3 p-3 rounded-xl bg-surface border border-border-soft hover:bg-surface-hover transition-colors min-h-[44px]"
                               >
-                                <Icon className="w-4 h-4 shrink-0 text-accent" />
+                                <ToolIcon name={t.icon} className="w-4 h-4 shrink-0 text-accent" />
                                 <div className="min-w-0 flex-1">
                                   <div className="font-medium text-sm text-text-primary truncate">{t.name}</div>
                                   <div className="text-xs text-text-secondary truncate">{t.description}</div>
                                 </div>
-                                <LucideIcons.ChevronRight className="w-4 h-4 text-text-secondary shrink-0" />
+                                <ChevronRight className="w-4 h-4 text-text-secondary shrink-0" />
                               </Link>
                             );
                           })}
                         </div>
                       ) : (
                         <div className="text-center py-10 px-4 bg-surface rounded-2xl border border-border space-y-2">
-                          <LucideIcons.Clock className="w-8 h-8 text-text-secondary/40 mx-auto" />
+                          <Clock className="w-8 h-8 text-text-secondary/40 mx-auto" />
                           <p className="text-sm font-semibold text-text-primary">No Recent Tools</p>
                           <p className="text-xs text-text-secondary">
                             Tools you open will automatically appear here for quick access.
@@ -496,12 +526,12 @@ export function GlobalNav() {
                           >
                             {theme === "dark" ? (
                               <>
-                                <LucideIcons.Sun className="w-3.5 h-3.5 text-amber-400" />
+                                <Sun className="w-3.5 h-3.5 text-amber-400" />
                                 <span className="text-xs font-semibold">Light Mode</span>
                               </>
                             ) : (
                               <>
-                                <LucideIcons.Moon className="w-3.5 h-3.5 text-indigo-500" />
+                                <Moon className="w-3.5 h-3.5 text-indigo-500" />
                                 <span className="text-xs font-semibold">Dark Mode</span>
                               </>
                             )}
@@ -526,7 +556,6 @@ export function GlobalNav() {
                         </h3>
                         <div className="grid grid-cols-2 gap-2">
                           {categories.map((cat) => {
-                            const Icon = (LucideIcons as any)[cat.icon] || LucideIcons.Folder;
                             const count = tools.filter((t) => t.category === cat.id).length;
                             return (
                               <Link
@@ -535,7 +564,7 @@ export function GlobalNav() {
                                 onClick={() => setMobileNavOpen(false)}
                                 className="flex items-center gap-2 p-3 bg-surface rounded-xl border border-border text-xs text-text-secondary hover:text-text-primary hover:border-accent/40 transition-all active:scale-97 min-h-[44px]"
                               >
-                                <Icon className="w-4 h-4 shrink-0" style={{ color: cat.color }} />
+                                <ToolIcon name={cat.icon} fallback="folder" className="w-4 h-4 shrink-0" style={{ color: cat.color }} />
                                 <div className="min-w-0">
                                   <div className="font-semibold text-text-primary truncate">{cat.label}</div>
                                   <div className="text-[10px] text-text-secondary">{count} tools</div>
@@ -568,7 +597,7 @@ export function GlobalNav() {
                 : "text-text-secondary hover:text-text-primary active:bg-surface-hover"
             }`}
           >
-            <LucideIcons.House className="w-5 h-5" />
+            <House className="w-5 h-5" />
             <span className="text-[10px] leading-tight">Home</span>
           </Link>
 
@@ -578,7 +607,7 @@ export function GlobalNav() {
             className="flex flex-col items-center justify-center gap-0.5 flex-1 min-w-0 min-h-[52px] rounded-xl text-text-secondary hover:text-text-primary active:bg-surface-hover transition-colors cursor-pointer"
             aria-label="Search tools"
           >
-            <LucideIcons.Search className="w-5 h-5" />
+            <Search className="w-5 h-5" />
             <span className="text-[10px] leading-tight">Search</span>
           </button>
 
@@ -594,7 +623,7 @@ export function GlobalNav() {
             aria-label="Favorites"
           >
             <span className="relative">
-              <LucideIcons.Star className="w-5 h-5" />
+              <Star className="w-5 h-5" />
               {favoriteTools.length > 0 && (
                 <span className="absolute -top-1.5 -right-2 min-w-4 h-4 px-0.5 bg-amber-400 text-black text-[9px] font-bold rounded-full flex items-center justify-center">
                   {favoriteTools.length > 9 ? "9+" : favoriteTools.length}
@@ -615,7 +644,7 @@ export function GlobalNav() {
             }`}
             aria-label="Recent tools"
           >
-            <LucideIcons.Clock className="w-5 h-5" />
+            <Clock className="w-5 h-5" />
             <span className="text-[10px] leading-tight">Recent</span>
           </button>
 
@@ -630,7 +659,7 @@ export function GlobalNav() {
             }`}
             aria-label="Categories menu"
           >
-            <LucideIcons.Grid3x3 className="w-5 h-5" />
+            <Grid3x3 className="w-5 h-5" />
             <span className="text-[10px] leading-tight">Menu</span>
           </button>
         </div>

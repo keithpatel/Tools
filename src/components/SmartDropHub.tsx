@@ -3,7 +3,17 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import * as LucideIcons from "lucide-react";
+import {
+  ArrowRight,
+  ClipboardPaste,
+  FileCheck2,
+  FileCode2,
+  FileUp,
+  Info,
+  Loader2,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { categories, getToolBySlug } from "@/data/tools";
 import { ToolIcon } from "@/components/ToolIcon";
 import {
@@ -201,9 +211,9 @@ export function SmartDropHub() {
           <div className="flex items-center gap-3.5 flex-1 min-w-0">
             <div className="w-11 h-11 rounded-[14px] bg-brand-50 dark:bg-brand-950 border border-brand-200/60 dark:border-brand-800/60 flex items-center justify-center shrink-0">
               {analyzing ? (
-                <LucideIcons.Loader2 className="w-5 h-5 text-accent animate-spin" />
+                <Loader2 className="w-5 h-5 text-accent animate-spin" />
               ) : (
-                <LucideIcons.Sparkles className="w-5 h-5 text-accent" />
+                <Sparkles className="w-5 h-5 text-accent" />
               )}
             </div>
             <div className="min-w-0">
@@ -226,7 +236,7 @@ export function SmartDropHub() {
               onClick={() => inputRef.current?.click()}
               className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-accent text-white text-xs font-semibold hover:bg-accent-dark transition-colors cursor-pointer"
             >
-              <LucideIcons.FileUp className="w-3.5 h-3.5" />
+              <FileUp className="w-3.5 h-3.5" />
               Choose File
             </button>
             <button
@@ -234,7 +244,7 @@ export function SmartDropHub() {
               onClick={handleClipboardButton}
               className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border border-border-soft bg-surface-hover/70 hover:border-accent/40 hover:text-accent text-xs font-semibold text-text-primary transition-colors cursor-pointer"
             >
-              <LucideIcons.ClipboardPaste className="w-3.5 h-3.5" />
+              <ClipboardPaste className="w-3.5 h-3.5" />
               Paste
             </button>
           </div>
@@ -253,9 +263,9 @@ export function SmartDropHub() {
             ) : (
               <div className="w-12 h-12 rounded-xl bg-brand-50 dark:bg-brand-950 border border-brand-200/60 dark:border-brand-800/60 flex items-center justify-center shrink-0">
                 {result.kind === "files" ? (
-                  <LucideIcons.FileCheck2 className="w-5 h-5 text-accent" />
+                  <FileCheck2 className="w-5 h-5 text-accent" />
                 ) : (
-                  <LucideIcons.FileCode2 className="w-5 h-5 text-accent" />
+                  <FileCode2 className="w-5 h-5 text-accent" />
                 )}
               </div>
             )}
@@ -294,7 +304,7 @@ export function SmartDropHub() {
                 aria-label="Clear detected item"
                 className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-colors cursor-pointer"
               >
-                <LucideIcons.X className="w-4 h-4" />
+                <X className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -335,9 +345,9 @@ export function SmartDropHub() {
                       </span>
                     </span>
                     {navigatingSlug === slug ? (
-                      <LucideIcons.Loader2 className="w-3.5 h-3.5 text-accent animate-spin shrink-0" />
+                      <Loader2 className="w-3.5 h-3.5 text-accent animate-spin shrink-0" />
                     ) : (
-                      <LucideIcons.ArrowRight className="w-3.5 h-3.5 text-text-secondary/50 group-hover:text-accent group-hover:translate-x-0.5 transition-all shrink-0" />
+                      <ArrowRight className="w-3.5 h-3.5 text-text-secondary/50 group-hover:text-accent group-hover:translate-x-0.5 transition-all shrink-0" />
                     )}
                   </Link>
                 );
@@ -349,7 +359,7 @@ export function SmartDropHub() {
 
       {pasteHint && (
         <div className="px-4 pb-3 text-xs text-warning-text flex items-center gap-1.5">
-          <LucideIcons.Info className="w-3.5 h-3.5 shrink-0" />
+          <Info className="w-3.5 h-3.5 shrink-0" />
           <span>{pasteHint}</span>
         </div>
       )}

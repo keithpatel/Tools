@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { ToolLayout } from "@/components/ToolLayout";
 import { Button } from "@/components/ui/Button";
-import { Share2, Check } from "lucide-react";
+import { SharePresetButton } from "@/components/SharePresetButton";
+import { readPresetFromHash } from "@/lib/useShareablePreset";
 
 interface Row { desc: string; qty: number; price: number }
 
@@ -11,11 +12,12 @@ function initialInvoice() {
   const d = { from: "Your Company", to: "Client", num: "INV-001", currency: "USD" };
   if (typeof window === "undefined") return d;
   try {
+    const hp = readPresetFromHash<{ from: string; to: string; num: string; currency: string }>();
     const sp = new URLSearchParams(window.location.search);
-    const f = sp.get("from");
-    const t = sp.get("to");
-    const n = sp.get("num");
-    const c = sp.get("currency");
+    const f = hp?.from || sp.get("from");
+    const t = hp?.to || sp.get("to");
+    const n = hp?.num || sp.get("num");
+    const c = hp?.currency || sp.get("currency");
     if (f) d.from = f.slice(0, 80);
     if (t) d.to = t.slice(0, 80);
     if (n) d.num = n.slice(0, 20);
@@ -31,20 +33,6 @@ export default function InvoiceGenerator() {
   const [num, setNum] = useState(initInv.num);
   const [currency, setCurrency] = useState(initInv.currency);
   const [rows, setRows] = useState<Row[]>([{ desc: "Service", qty: 1, price: 100 }]);
-  const [copiedLink, setCopiedLink] = useState(false);
-
-  const sharePreset = async () => {
-    try {
-      const url = new URL(window.location.href);
-      url.searchParams.set("from", from);
-      url.searchParams.set("to", to);
-      url.searchParams.set("num", num);
-      url.searchParams.set("currency", currency);
-      await navigator.clipboard.writeText(url.toString());
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2000);
-    } catch {}
-  };
 
   const total = rows.reduce((a, r) => a + r.qty * r.price, 0);
   const set = (i: number, k: keyof Row, v: string) => {
@@ -72,10 +60,7 @@ export default function InvoiceGenerator() {
       <div className="flex flex-wrap gap-2 mt-2">
         <Button variant="secondary" size="sm" onClick={() => setRows([...rows, { desc: "", qty: 1, price: 0 }])}>+ Add row</Button>
         <Button size="sm" onClick={() => window.print()}>Print / Save PDF</Button>
-        <Button variant="secondary" size="sm" onClick={sharePreset}>
-          {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
-          {copiedLink ? "Link copied" : "Share preset"}
-        </Button>
+        <SharePresetButton getPreset={() => ({ from, to, num, currency })} />
       </div>
       <div className="mt-4 p-5 bg-white text-black rounded-lg border">
         <div className="flex justify-between"><div><p className="font-bold">{from}</p><p className="text-xs">Bill to: {to}</p></div><p className="font-bold">{num}</p></div>

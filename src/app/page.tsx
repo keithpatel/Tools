@@ -9,7 +9,21 @@ import { useFavorites } from "@/lib/useFavorites";
 import { useHistory } from "@/lib/useHistory";
 import { searchTools } from "@/lib/toolSearch";
 import Link from "next/link";
-import * as LucideIcons from "lucide-react";
+import {
+  ChevronRight,
+  Clock,
+  Grid3x3,
+  Heart,
+  Layers,
+  Lock,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  WifiOff,
+  Workflow,
+  Zap,
+} from "lucide-react";
 import { HomeStructuredData } from "@/components/StructuredData";
 import { SmartDropHub } from "@/components/SmartDropHub";
 import { ToolIcon } from "@/components/ToolIcon";
@@ -40,7 +54,7 @@ function HeroSearch() {
 
   return (
     <div ref={ref} className="relative w-full max-w-xl mx-auto">
-      <LucideIcons.Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-text-secondary pointer-events-none" />
+      <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-text-secondary pointer-events-none" />
       <input
         type="text"
         placeholder={`Search ${tools.length} tools... (e.g. compress pdf, json formatter)`}
@@ -124,7 +138,7 @@ export default function HomePage() {
       <div className="max-w-7xl mx-auto px-4 pb-24 md:pb-12 relative">
         <section className="text-center pt-10 pb-6 sm:pt-16 sm:pb-8 md:pt-20 md:pb-10 max-w-3xl mx-auto">
           <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-700 dark:text-brand-200 bg-brand-50 dark:bg-brand-950 border border-brand-200/60 dark:border-brand-800/60 rounded-full px-3 py-1.5 mb-4 animate-fade-up">
-            <LucideIcons.ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
             Private by design — runs in your browser
           </p>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05] animate-fade-up">
@@ -142,10 +156,10 @@ export default function HomePage() {
           {/* Polished stat bar */}
           <dl className="mt-6 inline-flex items-stretch divide-x divide-border-soft bg-surface/90 backdrop-blur border border-border-soft rounded-[18px] shadow-resting px-1 py-1 animate-fade-up animate-fade-up-d3 max-w-full overflow-x-auto">
             {[
-              { icon: LucideIcons.Grid3x3, value: String(tools.length), label: "Tools", tint: "text-accent" },
-              { icon: LucideIcons.Lock, value: "Zero", label: "Uploads", tint: "text-success" },
-              { icon: LucideIcons.Heart, value: "100%", label: "Free", tint: "text-rose-500" },
-              { icon: LucideIcons.Zap, value: "Local", label: "Processing", tint: "text-warning" },
+              { icon: Grid3x3, value: String(tools.length), label: "Tools", tint: "text-accent" },
+              { icon: Lock, value: "Zero", label: "Uploads", tint: "text-success" },
+              { icon: Heart, value: "100%", label: "Free", tint: "text-rose-500" },
+              { icon: Zap, value: "Local", label: "Processing", tint: "text-warning" },
             ].map(({ icon: Icon, value, label, tint }) => (
               <div key={label} className="flex items-center gap-2.5 px-4 sm:px-6 py-2.5 min-w-0">
                 <span className="flex items-center justify-center w-8 h-8 rounded-[10px] bg-surface-hover shrink-0">
@@ -166,7 +180,7 @@ export default function HomePage() {
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-base font-heading font-semibold tracking-tight flex items-center gap-2 text-text-primary">
               <span className="flex items-center justify-center w-7 h-7 rounded-[10px] bg-success-soft border border-success-border">
-                <LucideIcons.Sparkles className="w-4 h-4 text-success" aria-hidden="true" />
+                <Sparkles className="w-4 h-4 text-success" aria-hidden="true" />
               </span>
               Recently Added
             </h2>
@@ -189,7 +203,7 @@ export default function HomePage() {
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-base font-heading font-semibold tracking-tight flex items-center gap-2 text-text-primary">
               <span className="flex items-center justify-center w-7 h-7 rounded-[10px] bg-brand-50 dark:bg-brand-950 border border-brand-200/60 dark:border-brand-800/60">
-                <LucideIcons.Layers className="w-4 h-4 text-accent" aria-hidden="true" />
+                <Layers className="w-4 h-4 text-accent" aria-hidden="true" />
               </span>
               Collections
             </h2>
@@ -223,13 +237,16 @@ export default function HomePage() {
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-base font-heading font-semibold tracking-tight flex items-center gap-2 text-text-primary">
               <span className="flex items-center justify-center w-7 h-7 rounded-[10px] bg-info-soft border border-info-border">
-                <LucideIcons.Workflow className="w-4 h-4 text-info" aria-hidden="true" />
+                <Workflow className="w-4 h-4 text-info" aria-hidden="true" />
               </span>
               Quick Workflows
             </h2>
-            <span className="text-[11px] font-medium uppercase tracking-wider text-text-secondary">
-              Multi-step chains
-            </span>
+            <Link
+              href="/pipeline"
+              className="text-[11px] font-medium uppercase tracking-wider text-accent hover:underline"
+            >
+              Open Pipeline Builder →
+            </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {workflowPresets.map((wf) => (
@@ -262,7 +279,7 @@ export default function HomePage() {
         {favTools.length > 0 && (
           <section className="mb-6">
             <h2 className="text-sm font-heading font-semibold flex items-center gap-2 text-amber-500 mb-3">
-              <LucideIcons.Star className="w-4 h-4 fill-amber-400 text-amber-400" /> Favorites
+              <Star className="w-4 h-4 fill-amber-400 text-amber-400" /> Favorites
             </h2>
             <div className="flex overflow-x-auto gap-2 pb-1.5 -mx-4 px-4 snap-x md:flex-wrap md:overflow-visible md:mx-0 md:px-0">
               {favTools.map((tool) => {
@@ -285,7 +302,7 @@ export default function HomePage() {
         {recentTools.length > 0 && (
           <section className="mb-6">
             <h2 className="text-sm font-heading font-semibold flex items-center gap-2 text-text-secondary mb-3">
-              <LucideIcons.Clock className="w-4 h-4 text-accent" /> Recently Used
+              <Clock className="w-4 h-4 text-accent" /> Recently Used
             </h2>
             <div className="flex overflow-x-auto gap-2 pb-1.5 -mx-4 px-4 snap-x">
               {recentTools.map((tool) => {
@@ -360,7 +377,7 @@ export default function HomePage() {
                   href={`/category/${cat.id}`}
                   className="group inline-flex items-center gap-1 text-xs font-semibold text-text-secondary hover:text-accent border border-border-soft hover:border-accent/40 bg-surface hover:bg-brand-50 dark:hover:bg-brand-950 rounded-full px-3 py-2 min-h-[36px] transition-all duration-200 ease-out"
                 >
-                  View all <LucideIcons.ChevronRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  View all <ChevronRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </Link>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -389,7 +406,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
             <div className="rounded-[18px] border border-border-soft bg-surface shadow-resting p-5">
               <div className="w-9 h-9 rounded-[12px] bg-success-soft border border-success-border flex items-center justify-center mb-3">
-                <LucideIcons.ShieldCheck className="w-4 h-4 text-success" aria-hidden="true" />
+                <ShieldCheck className="w-4 h-4 text-success" aria-hidden="true" />
               </div>
               <h3 className="text-sm font-heading font-semibold text-text-primary">Private by Architecture</h3>
               <p className="text-xs text-text-secondary mt-1 leading-relaxed">
@@ -398,7 +415,7 @@ export default function HomePage() {
             </div>
             <div className="rounded-[18px] border border-border-soft bg-surface shadow-resting p-5">
               <div className="w-9 h-9 rounded-[12px] bg-brand-50 dark:bg-brand-950 border border-brand-200/60 dark:border-brand-800/60 flex items-center justify-center mb-3">
-                <LucideIcons.Zap className="w-4 h-4 text-accent" aria-hidden="true" />
+                <Zap className="w-4 h-4 text-accent" aria-hidden="true" />
               </div>
               <h3 className="text-sm font-heading font-semibold text-text-primary">Zero-Friction Workflows</h3>
               <p className="text-xs text-text-secondary mt-1 leading-relaxed">
@@ -407,7 +424,7 @@ export default function HomePage() {
             </div>
             <div className="rounded-[18px] border border-border-soft bg-surface shadow-resting p-5">
               <div className="w-9 h-9 rounded-[12px] bg-warning-soft border border-warning-border flex items-center justify-center mb-3">
-                <LucideIcons.WifiOff className="w-4 h-4 text-warning" aria-hidden="true" />
+                <WifiOff className="w-4 h-4 text-warning" aria-hidden="true" />
               </div>
               <h3 className="text-sm font-heading font-semibold text-text-primary">Works Offline &amp; Free Forever</h3>
               <p className="text-xs text-text-secondary mt-1 leading-relaxed">

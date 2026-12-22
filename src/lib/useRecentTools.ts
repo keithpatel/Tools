@@ -1,19 +1,20 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 
 const STORAGE_KEY = "multitool-recent";
 const MAX = 5;
 
 export function useRecentTools() {
-  const [recent, setRecent] = useState<string[]>([]);
-
-  useEffect(() => {
+  const [recent, setRecent] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) setRecent(JSON.parse(stored));
-    } catch {}
-  }, []);
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  });
 
   const addRecent = useCallback((slug: string) => {
     setRecent((prev) => {

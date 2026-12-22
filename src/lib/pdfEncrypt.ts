@@ -262,7 +262,7 @@ export async function protectPDF(pdfBytes: Uint8Array, options: ProtectOptions):
   const encKey = encDigest.subarray(0, 16);
 
   // 3. Compute User Entry /U (Algorithm 3.4 / 3.5, Rev 3)
-  let uHash = md5(concat(PADDING, docId));
+  const uHash = md5(concat(PADDING, docId));
   let uVal = rc4(encKey, uHash);
   for (let i = 1; i <= 19; i++) {
     const roundKey = new Uint8Array(16);

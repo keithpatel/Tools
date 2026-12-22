@@ -3,17 +3,19 @@
 import { useState } from "react";
 import { ToolLayout } from "@/components/ToolLayout";
 import { Button } from "@/components/ui/Button";
-import { Share2, Check } from "lucide-react";
+import { SharePresetButton } from "@/components/SharePresetButton";
+import { readPresetFromHash } from "@/lib/useShareablePreset";
 
 function initialParams() {
   const d = { c1: "#6366f1", c2: "#ec4899", angle: "135", shadow: "0 10px 30px rgba(0,0,0,0.25)" };
   if (typeof window === "undefined") return d;
   try {
+    const hp = readPresetFromHash<{ c1: string; c2: string; angle: number; shadow: string }>();
     const sp = new URLSearchParams(window.location.search);
-    const c1 = sp.get("c1");
-    const c2 = sp.get("c2");
-    const angle = sp.get("angle");
-    const shadow = sp.get("shadow");
+    const c1 = hp?.c1 || sp.get("c1");
+    const c2 = hp?.c2 || sp.get("c2");
+    const angle = hp?.angle !== undefined ? String(hp.angle) : sp.get("angle");
+    const shadow = hp?.shadow || sp.get("shadow");
     if (c1 && /^#[0-9a-fA-F]{6}$/.test(c1)) d.c1 = c1;
     if (c2 && /^#[0-9a-fA-F]{6}$/.test(c2)) d.c2 = c2;
     const a = Number(angle);
@@ -29,22 +31,8 @@ export default function CssGradientGenerator() {
   const [c2, setC2] = useState(init.c2);
   const [angle, setAngle] = useState(Number(init.angle) || 135);
   const [shadow, setShadow] = useState(init.shadow);
-  const [copied, setCopied] = useState(false);
   const css = `background: linear-gradient(${angle}deg, ${c1}, ${c2});`;
   const full = `${css}\nbox-shadow: ${shadow};`;
-
-  const sharePreset = async () => {
-    try {
-      const url = new URL(window.location.href);
-      url.searchParams.set("c1", c1);
-      url.searchParams.set("c2", c2);
-      url.searchParams.set("angle", String(angle));
-      url.searchParams.set("shadow", shadow);
-      await navigator.clipboard.writeText(url.toString());
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {}
-  };
 
   return (
     <ToolLayout title="" description="">
@@ -56,7 +44,7 @@ export default function CssGradientGenerator() {
           <label className="text-sm block">Box shadow<input value={shadow} onChange={(e) => setShadow(e.target.value)} className="mt-1 w-full px-3 py-2 border border-border rounded-lg bg-surface text-xs font-mono" /></label>
           <div className="flex gap-2">
             <Button variant="secondary" size="sm" onClick={() => navigator.clipboard.writeText(full)}>Copy CSS</Button>
-            <Button variant="secondary" size="sm" onClick={sharePreset}>{copied ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}{copied ? "Link copied" : "Share preset"}</Button>
+            <SharePresetButton getPreset={() => ({ c1, c2, angle, shadow })} />
           </div>
           <pre className="p-3 bg-surface-hover rounded-lg font-mono text-xs whitespace-pre-wrap">{full}</pre>
         </div>

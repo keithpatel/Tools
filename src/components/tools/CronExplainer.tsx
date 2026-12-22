@@ -4,6 +4,8 @@ import { useState } from "react";
 import { ToolLayout } from "@/components/ToolLayout";
 import { ResultPanel } from "@/components/ResultPanel";
 import { Button } from "@/components/ui/Button";
+import { SharePresetButton } from "@/components/SharePresetButton";
+import { useShareablePreset } from "@/lib/useShareablePreset";
 
 const PRESETS = [
   { label: "Every minute", expr: "* * * * *" },
@@ -19,6 +21,10 @@ export default function CronExplainer() {
   const [runs, setRuns] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useShareablePreset<{ expr: string }>((p) => {
+    if (typeof p.expr === "string" && p.expr.trim()) setExpr(p.expr.trim());
+  });
 
   const explain = async () => {
     setError(null); setHuman(""); setRuns([]); setLoading(true);
@@ -41,6 +47,7 @@ export default function CronExplainer() {
       <div className="flex gap-2">
         <input value={expr} onChange={(e) => setExpr(e.target.value)} onKeyDown={(e) => e.key === "Enter" && explain()} placeholder="0 9 * * 1-5" spellCheck={false} className="flex-1 px-3 py-2 border border-border rounded-lg bg-surface text-sm font-mono focus:outline-none focus:ring-2 focus:ring-accent" />
         <Button onClick={explain} loading={loading}>Explain</Button>
+        <SharePresetButton getPreset={() => ({ expr })} disabled={!expr.trim()} />
       </div>
       <div className="flex flex-wrap gap-1.5 mt-2">
         {PRESETS.map((p) => (

@@ -2,11 +2,19 @@
 
 import { useState, useMemo } from "react";
 import { ToolLayout } from "@/components/ToolLayout";
+import { SharePresetButton } from "@/components/SharePresetButton";
+import { useShareablePreset } from "@/lib/useShareablePreset";
 
 export default function RegexTester() {
   const [pattern, setPattern] = useState("");
   const [flags, setFlags] = useState("gm");
   const [testStr, setTestStr] = useState("");
+
+  useShareablePreset<{ pattern: string; flags: string; testStr: string }>((p) => {
+    if (typeof p.pattern === "string") setPattern(p.pattern);
+    if (typeof p.flags === "string") setFlags(p.flags.replace(/[^gimsuy]/g, ""));
+    if (typeof p.testStr === "string") setTestStr(p.testStr);
+  });
 
   const result = useMemo(() => {
     if (!pattern) return { matches: [], count: 0 };
@@ -63,6 +71,10 @@ export default function RegexTester() {
               placeholder="gmi"
               value={flags}
               onChange={(e) => setFlags(e.target.value.replace(/[^gimsuy]/g, ""))}
+            />
+            <SharePresetButton
+              getPreset={() => ({ pattern, flags, testStr })}
+              disabled={!pattern && !testStr}
             />
           </div>
         </div>

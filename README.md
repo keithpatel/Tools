@@ -1,143 +1,47 @@
-# Mahant Tools
+# MultiTool
 
-A free, fast, and powerful collection of 97+ browser-based developer and productivity tools. No uploads required — everything runs locally in your browser.
+A free, fast, and privacy-first collection of **119 browser-based tools** across 8 categories. No uploads required — everything runs locally in your browser.
 
 🌐 **Live Site:** [https://mahant-tools.vercel.app/](https://mahant-tools.vercel.app/)
 
-## Features
+## Platform Features
 
-- 🔒 **100% Private** — All processing happens in your browser. No files are uploaded to any server.
-- ⚡ **No Installation** — Works directly in your browser, no downloads needed.
-- 📱 **Responsive Design** — Works on desktop, tablet, and mobile devices.
-- 🌙 **Dark Mode** — Easy on the eyes with built-in dark theme support.
-- 🔍 **Search & Command Palette** — Quickly find tools using the search bar or `Ctrl+K`.
-- ⭐ **Favorites** — Mark your most-used tools for quick access.
-- 📜 **History** — Keep track of your recent tool usage.
+- 🔒 **100% Private** — All processing happens in your browser. Files never leave your device.
+- 🔗 **Multi-Step Pipeline Builder** (`/pipeline`) — Chain 2–4 compatible Image, PDF, or Text tools, save custom presets in `localStorage`, track progress, and download outputs as a ZIP.
+- ✨ **Smart File & Paste Detector** — Drop any file (PDF, image, HEIC, video, audio, ZIP, `.xlsx`) or press `Ctrl+V` (SQL, `.env`, JSON, YAML, XML, `.ics`, `.vtt`/`.srt`, Markdown tables, JWT, cron, URLs) to jump straight to the right tool.
+- 📦 **Batch Processing Queue** — Process multiple files with per-file status, size savings, and one-click ZIP export.
+- 📤 **Shareable Tool Presets** — Share safe tool settings via `#preset=` URL hashes (never user files).
+- 📶 **Offline Pack Manager** (`/offline`) — Opt in to caching the app shell, PDF.js worker, and OCR runtime for airplane-mode use.
+- 🔍 **Command Palette** (`Ctrl+K`), **Favorites**, **History**, **Dark Mode**, and **Responsive PWA**.
 
-## Tool Categories
+## Tool Categories (119 Total)
 
-### 📄 PDF Tools (10)
-- Merge PDF — Combine multiple PDFs into one
-- Split PDF — Split a PDF into separate pages
-- Compress PDF — Reduce PDF file size
-- PDF to Images — Convert PDF pages to JPG/PNG
-- Images to PDF — Combine images into a single PDF
-- Rotate PDF — Rotate individual pages
-- Reorder PDF — Reorder or delete pages
-- Add Watermark — Add text or image watermark
-- Add Page Numbers — Add page numbers to PDFs
-- Extract Text — Extract text from PDFs
-
-### 🖼️ Image Tools (13)
-- Image Compressor — Compress without losing quality
-- Image Resizer — Resize to exact dimensions
-- Image Converter — Convert between PNG, JPG, WebP, AVIF
-- Image Cropper — Crop to any aspect ratio
-- Image Rotator — Rotate or flip images
-- Image to Base64 — Convert to Base64 data URI
-- Base64 to Image — Convert Base64 back to image
-- Watermark Adder — Add text/logo watermark to images
-- EXIF Viewer — View and remove image metadata
-- Color Picker — Pick colors from an image
-- Collage Maker — Create photo collages
-- Favicon Generator — Generate favicons in multiple sizes
-- Image to PDF — Convert images to PDF
-
-### ✍️ Text Tools (11)
-- Word Counter — Count words, characters, sentences
-- Case Converter — Upper, lower, title, sentence case
-- Text Diff Checker — Compare two texts
-- Lorem Ipsum — Generate placeholder text
-- Find & Replace — With regex support
-- Slug Generator — URL-friendly slugs
-- Remove Duplicates — Remove duplicate lines
-- Text Reverser — Reverse text, words, or lines
-- Markdown to HTML — Convert Markdown to HTML
-- HTML to Markdown — Convert HTML to Markdown
-- Line Sorter — Sort lines A-Z, Z-A, or randomly
-
-### 💻 Developer Tools (11)
-- JSON Formatter — Format, validate, and minify
-- JSON to CSV — Convert between JSON and CSV
-- Base64 Encode/Decode — Encode or decode strings
-- URL Encode/Decode — Encode or decode URLs
-- Hash Generator — MD5, SHA-1, SHA-256
-- UUID Generator — Generate random UUIDs (v4)
-- QR Code Generator — Generate QR codes
-- Barcode Generator — Generate barcodes
-- Color Converter — HEX, RGB, HSL conversion
-- Regex Tester — Test regular expressions
-- Code Minifier — Minify or beautify HTML/CSS/JS
-
-### 🔧 Utility Tools (5)
-- Password Generator — Strong random passwords (with shareable preset links)
-- Random Number Generator — Numbers within a range
-- Unit Converter — Length, weight, temperature
-- Age Calculator — Calculate exact age
-- BMI Calculator — Calculate Body Mass Index
-
-### 🎬 Video Tools (4)
-- Screen & Webcam Recorder — Record screen, webcam, or PiP with audio
-- Video Trimmer — Cut and trim videos to exact timestamps
-- Extract Audio — Extract audio track from video files into studio-quality WAV
-- Video to Frames — Extract frames from video files as downloadable images
+- **Image Tools (32)** — Compress, resize, convert (PNG/JPG/WebP/AVIF/BMP/ICO), HEIC converter, crop, rotate, watermark, EXIF viewer/stripper, color picker, palette extractor, collage, favicon, AI background remover, filters, passport photo, meme, splitter, sticker maker, compare slider, border/frame, image to GIF, SVG optimizer & converter, batch renamer, QR scanner, blur/pixelate, **OCR Image to Text**, **Screenshot Beautifier**, **DPI Print Calculator**.
+- **PDF Tools (24)** — Merge, split, compress (single & batch), PDF to images, images to PDF, rotate, reorder, watermark, page numbers, extract text/images, protect/unlock, fill & sign, extract/remove pages, crop, metadata editor, redact, PDF editor, visual PDF diff, **OCR Searchable PDF**, **PDF Form Creator / Flattener**, **Bates Numbering**.
+- **Developer Tools (24)** — JSON formatter, JSON to CSV, **JSONPath Explorer**, structured data diff, YAML/XML converters, **SQL Formatter**, Base64, URL encode/decode, **URL Parser & Builder**, hash/UUID/QR/barcode generators, **Keypair / HMAC / TOTP Toolkit**, color converter, CSS gradient generator, regex tester, code minifier, JWT decoder, timestamp converter, cron explainer, **HTTP Status & Headers**, **Chmod Calculator**.
+- **Text Tools (15)** — Word counter, case converter, text diff checker, lorem ipsum, find & replace, slug generator, remove duplicates, text reverser, Markdown ↔ HTML, **Markdown Live Editor**, line sorter, readability analyzer, CSV viewer, text to speech.
+- **Utility Tools (9)** — Password generator, random number generator, unit converter, age/BMI/date/loan calculators, Pomodoro timer, invoice generator.
+- **Video Tools (6)** — Screen & webcam recorder, video trimmer, extract audio, video to frames, **Subtitle (SRT/VTT) Editor & Converter**, **Video to GIF**.
+- **Audio Tools (5)** — Audio trimmer, voice recorder, audio converter, **Audio Normalizer / Volume Booster**, **Waveform Image Generator**.
+- **File Tools (4)** — ZIP creator/extractor, **File Checksum Verifier**, **CSV ↔ Excel (XLSX) Converter**, **Archive Inspector**.
 
 ## Tech Stack
 
-- **Framework:** Next.js (App Router)
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS
-- **Icons:** Lucide React
-- **PDF Processing:** pdf-lib, pdfjs-dist
-- **Image Processing:** Canvas API, browser-image-compression
-- **Audio Processing:** Web Audio API (PCM 16-bit WAV encoder)
-- **Video Processing:** MediaStream & MediaRecorder APIs
-- **PWA / Offline:** Service Worker cache
+- **Framework:** Next.js 16 (App Router, static export)
+- **Language:** TypeScript & React 19
+- **Styling:** Tailwind CSS v4
+- **Icons:** Lucide React (via tree-shaken `ToolIcon` map)
+- **Processing:** `pdf-lib`, `pdfjs-dist`, `jszip`, `browser-image-compression`, `heic2any`, `gifenc`, `papaparse`, `fast-xml-parser`, `crypto-js`, Web Audio API, Web Crypto API, lazy-loaded Tesseract.js v5
 - **Deployment:** Vercel
 
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18+ (recommended: 20+)
-- npm, yarn, pnpm, or bun
-
-### Installation
+## Development
 
 ```bash
-git clone https://github.com/keithpatel/Tools.git
-cd Tools
 npm install
+npm run dev      # http://localhost:3456
+npm run lint
+npm run build    # Static export to out/ + sitemap
 ```
-
-### Development
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) to see the app.
-
-### Production Build
-
-```bash
-npm run build
-npm run start
-```
-
-## Deployment
-
-This project is deployed on [Vercel](https://vercel.app). To deploy your own instance:
-
-```bash
-npx vercel
-```
-
-Or connect your GitHub repository to Vercel for automatic deployments.
-
-## Contributing
-
-Contributions are welcome! Feel free to open issues or submit pull requests.
 
 ## License
 

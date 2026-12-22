@@ -146,6 +146,35 @@ export const tools: Tool[] = [
   { id: 95, name: "Audio Trimmer", slug: "audio-trimmer", description: "Trim audio files to exact timestamps", category: "audio", icon: "Scissors" },
   { id: 96, name: "Voice Recorder", slug: "voice-recorder", description: "Record voice notes with your microphone", category: "audio", icon: "Mic" },
   { id: 97, name: "Audio Converter", slug: "audio-converter", description: "Convert audio files to WAV format", category: "audio", icon: "Repeat" },
+
+  // Image Tools — batch 3
+  { id: 102, name: "OCR Image to Text", slug: "ocr-image", description: "Extract text from images locally using Tesseract.js OCR", category: "image", icon: "ScanText" },
+  { id: 103, name: "Screenshot Beautifier", slug: "screenshot-beautifier", description: "Create polished mockups with gradients, padding, shadows & window frames", category: "image", icon: "Monitor" },
+  { id: 104, name: "DPI Print Calculator", slug: "dpi-calculator", description: "Calculate print size, pixels, and DPI quality for standard photo sizes", category: "image", icon: "Printer" },
+
+  // PDF Tools — batch 3
+  { id: 105, name: "OCR Searchable PDF", slug: "ocr-pdf", description: "Add an invisible searchable text layer to scanned PDFs in-browser", category: "pdf", icon: "ScanText" },
+  { id: 106, name: "PDF Form Flattener", slug: "pdf-form-flattener", description: "Create fillable PDF form fields or flatten existing forms permanently", category: "pdf", icon: "FileCheck" },
+  { id: 107, name: "Bates Numbering", slug: "bates-numbering", description: "Stamp sequential legal Bates numbers across single or multiple PDFs", category: "pdf", icon: "Stamp" },
+
+  // Developer Tools — batch 3
+  { id: 108, name: "JSONPath Explorer", slug: "json-path", description: "Query and filter JSON documents using JSONPath expressions", category: "developer", icon: "Search" },
+  { id: 109, name: "SQL Formatter", slug: "sql-formatter", description: "Format, indent, uppercase keywords, or minify SQL queries", category: "developer", icon: "Database" },
+  { id: 110, name: "HTTP Status & Headers", slug: "http-status-reference", description: "Searchable reference for HTTP status codes and security headers", category: "developer", icon: "Server" },
+  { id: 111, name: "Keypair / HMAC / TOTP", slug: "crypto-toolkit", description: "Generate ECDSA/RSA keypairs, HMAC signatures, and live 2FA TOTP codes", category: "developer", icon: "KeyRound" },
+  { id: 112, name: "URL Parser & Builder", slug: "url-parser", description: "Parse URLs and visually edit query parameters with live rebuild", category: "developer", icon: "Link" },
+  { id: 113, name: "Chmod Calculator", slug: "chmod-calculator", description: "Convert Linux file permissions between octal, symbolic, and checkboxes", category: "developer", icon: "Terminal" },
+
+  // File Tools — batch 2
+  { id: 114, name: "File Checksum Verifier", slug: "file-checksum", description: "Compute SHA-256, SHA-512, SHA-1 & MD5 and verify expected hashes", category: "file", icon: "ShieldCheck" },
+  { id: 115, name: "CSV ↔ Excel (XLSX)", slug: "csv-excel-converter", description: "Convert between CSV, TSV, Excel (.xlsx), and JSON locally", category: "file", icon: "FileSpreadsheet" },
+  { id: 116, name: "Archive Inspector", slug: "archive-inspector", description: "Browse, search, preview, and extract single files from ZIP archives", category: "file", icon: "Archive" },
+
+  // Video & Audio Tools — batch 2
+  { id: 117, name: "Subtitle Editor", slug: "subtitle-editor", description: "Edit cues, shift timestamps, and convert between SRT, VTT & TXT", category: "video", icon: "Subtitles" },
+  { id: 118, name: "Video to GIF", slug: "video-to-gif", description: "Convert video clips into animated GIFs directly in your browser", category: "video", icon: "Film" },
+  { id: 119, name: "Audio Normalizer", slug: "audio-normalizer", description: "Peak normalize or boost audio volume with soft limiter and WAV export", category: "audio", icon: "Volume2" },
+  { id: 120, name: "Waveform Generator", slug: "waveform-generator", description: "Render customizable PNG and SVG audio waveform artwork", category: "audio", icon: "AudioLines" },
 ];
 
 export function getToolsByCategory(category: CategoryId) {

@@ -1,8 +1,10 @@
 // Service Worker for MultiTool / Mahant Tools
-const CACHE_NAME = "multitool-cache-v2";
+const CACHE_NAME = "multitool-cache-v3";
 
 const STATIC_ASSETS = [
   "/",
+  "/pipeline",
+  "/offline",
   "/guides",
   "/manifest.json",
   "/favicon.ico",

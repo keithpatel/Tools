@@ -14,10 +14,10 @@ export function Footer() {
             <nav className="flex flex-wrap items-center justify-center gap-1 text-xs" aria-label="Footer">
               {[
                 { label: "All Tools", href: "/" },
+                { label: "Pipeline Builder", href: "/pipeline" },
+                { label: "Offline Packs", href: "/offline" },
                 { label: "Guides", href: "/guides" },
                 { label: "About", href: "/about" },
-                { label: "Privacy", href: "/about" },
-                { label: "Contact", href: "/about" },
               ].map((l) => (
                 <Link
                   key={l.label}

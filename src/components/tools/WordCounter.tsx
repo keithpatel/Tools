@@ -5,14 +5,12 @@ import { ToolLayout } from "@/components/ToolLayout";
 import { useChainInput } from "@/components/ToolPageLayout";
 
 export default function WordCounter() {
-  const [text, setText] = useState("");
   const chainInput = useChainInput();
-
-  useEffect(() => {
-    if (chainInput && "data" in chainInput && typeof chainInput.data === "string") {
-      setText(chainInput.data);
-    }
-  }, [chainInput]);
+  const [text, setText] = useState(() =>
+    chainInput && "data" in chainInput && typeof chainInput.data === "string"
+      ? chainInput.data
+      : ""
+  );
 
   useEffect(() => {
     const onPasteText = (e: Event) => {

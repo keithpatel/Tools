@@ -3,6 +3,7 @@
 import { useState, useCallback, useRef } from "react";
 import { ToolLayout } from "@/components/ToolLayout";
 import { DropZone } from "@/components/DropZone";
+import { BatchQueue, type BatchQueueItem } from "@/components/BatchQueue";
 import { PDFDocument } from "pdf-lib";
 import * as pdfjsLib from "pdfjs-dist";
 import { Download, Info } from "lucide-react";
@@ -15,53 +16,95 @@ export default function CompressPDF() {
   const [newSize, setNewSize] = useState<number | null>(null);
   const [compressing, setCompressing] = useState(false);
   const [mode, setMode] = useState<"rewrite" | "rerender">("rewrite");
+  const [queue, setQueue] = useState<BatchQueueItem[]>([]);
+  const [batchProgress, setBatchProgress] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
+  const compressOne = async (target: File): Promise<Blob> => {
+    const srcBytes = await target.arrayBuffer();
+    let outBytes: Uint8Array;
+    if (mode === "rewrite") {
+      const pdfDoc = await PDFDocument.load(srcBytes);
+      outBytes = await pdfDoc.save();
+    } else {
+      const pdfDoc = await PDFDocument.create();
+      const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(srcBytes) });
+      const pdf = await loadingTask.promise;
+      const total = pdf.numPages;
+      for (let i = 1; i <= total; i++) {
+        const page = await pdf.getPage(i);
+        const viewport = page.getViewport({ scale: 1 });
+        const canvas = document.createElement("canvas");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvas, viewport }).promise;
+        const pngData = canvas.toDataURL("image/png");
+        const pngBytes = Uint8Array.from(atob(pngData.split(",")[1]), (c) => c.charCodeAt(0));
+        const img = await pdfDoc.embedPng(pngBytes);
+        const { width, height } = img.scale(1);
+        const pdfPage = pdfDoc.addPage([width, height]);
+        pdfPage.drawImage(img, { x: 0, y: 0, width, height });
+      }
+      outBytes = await pdfDoc.save();
+    }
+    return new Blob([outBytes as BlobPart], { type: "application/pdf" });
+  };
+
   const onFiles = useCallback((incoming: File[]) => {
+    if (incoming.length > 1) {
+      setFile(null);
+      setNewSize(null);
+      setQueue(
+        incoming.map((f, i) => ({
+          id: `${Date.now()}-${i}-${f.name}`,
+          file: f,
+          status: "queued",
+        }))
+      );
+      return;
+    }
     const f = incoming[0];
     if (f) {
+      setQueue([]);
       setFile(f);
       setOriginalSize(f.size);
       setNewSize(null);
     }
   }, []);
 
+  const processBatch = async () => {
+    if (queue.length === 0) return;
+    setCompressing(true);
+    setBatchProgress(0);
+    for (let i = 0; i < queue.length; i++) {
+      const item = queue[i];
+      if (item.status === "done") continue;
+      setQueue((prev) => prev.map((x) => (x.id === item.id ? { ...x, status: "processing", error: undefined } : x)));
+      try {
+        const out = await compressOne(item.file);
+        setQueue((prev) =>
+          prev.map((x) =>
+            x.id === item.id ? { ...x, status: "done", output: out, outputName: `compressed-${item.file.name}` } : x
+          )
+        );
+      } catch (e) {
+        setQueue((prev) =>
+          prev.map((x) =>
+            x.id === item.id ? { ...x, status: "error", error: e instanceof Error ? e.message : "Failed" } : x
+          )
+        );
+      }
+      setBatchProgress(Math.round(((i + 1) / queue.length) * 100));
+    }
+    setCompressing(false);
+  };
+
   const compress = async () => {
     if (!file) return;
     setCompressing(true);
     try {
-      const srcBytes = await file.arrayBuffer();
-      let outBytes: Uint8Array;
-
-      if (mode === "rewrite") {
-        const pdfDoc = await PDFDocument.load(srcBytes);
-        outBytes = await pdfDoc.save();
-      } else {
-        const pdfDoc = await PDFDocument.create();
-        const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(srcBytes) });
-        const pdf = await loadingTask.promise;
-        const total = pdf.numPages;
-
-        for (let i = 1; i <= total; i++) {
-          const page = await pdf.getPage(i);
-          const viewport = page.getViewport({ scale: 1 });
-          const canvas = document.createElement("canvas");
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
-          const ctx = canvas.getContext("2d")!;
-          await page.render({ canvas, viewport }).promise;
-          const pngData = canvas.toDataURL("image/png");
-          const pngBytes = Uint8Array.from(atob(pngData.split(",")[1]), (c) => c.charCodeAt(0));
-          const img = await pdfDoc.embedPng(pngBytes);
-          const { width, height } = img.scale(1);
-          const pdfPage = pdfDoc.addPage([width, height]);
-          pdfPage.drawImage(img, { x: 0, y: 0, width, height });
-        }
-        outBytes = await pdfDoc.save();
-      }
-
-      setNewSize(outBytes.length);
-      const blob = new Blob([outBytes as BlobPart], { type: "application/pdf" });
+      const blob = await compressOne(file);
+      setNewSize(blob.size);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -79,7 +122,32 @@ export default function CompressPDF() {
       description="Reduce PDF file size by rewriting or re-rendering pages as images."
     >
       <canvas ref={canvasRef} className="hidden" />
-      <DropZone onFiles={onFiles} accept=".pdf" label="Drop a PDF here or click to browse" />
+      <DropZone onFiles={onFiles} accept=".pdf" multiple label="Drop one or more PDFs here or click to browse" />
+      {queue.length > 0 && (
+        <div className="mt-4 space-y-3">
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
+            <label className="flex items-center gap-2.5 text-sm cursor-pointer">
+              <input type="radio" name="batchMode" checked={mode === "rewrite"} onChange={() => setMode("rewrite")} className="accent-accent w-4 h-4" />
+              <span>Rewrite (remove metadata)</span>
+            </label>
+            <label className="flex items-center gap-2.5 text-sm cursor-pointer">
+              <input type="radio" name="batchMode" checked={mode === "rerender"} onChange={() => setMode("rerender")} className="accent-accent w-4 h-4" />
+              <span>Re-render as images (better compression)</span>
+            </label>
+          </div>
+          <BatchQueue
+            items={queue}
+            onProcessAll={processBatch}
+            onRemove={(id) => setQueue((prev) => prev.filter((x) => x.id !== id))}
+            onClear={() => setQueue([])}
+            onResetStatuses={() => setQueue((prev) => prev.map((x) => ({ ...x, status: "queued", output: undefined, error: undefined })))}
+            processing={compressing}
+            progress={batchProgress}
+            zipFilename="compressed-pdfs.zip"
+            actionLabel="Compress All"
+          />
+        </div>
+      )}
       {file && (
         <div className="mt-6 space-y-4">
           <p className="text-sm text-text-secondary">

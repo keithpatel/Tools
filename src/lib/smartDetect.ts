@@ -126,6 +126,102 @@ export function detectTextFormat(raw: string): TextDetectionResult {
     };
   }
 
+  // iCalendar (.ics)
+  if (/^BEGIN:VCALENDAR/i.test(trimmed) || (/BEGIN:VEVENT/i.test(trimmed) && /END:VEVENT/i.test(trimmed))) {
+    const events = (trimmed.match(/BEGIN:VEVENT/gi) || []).length;
+    return {
+      kind: "text",
+      text: raw,
+      formatLabel: `iCalendar Schedule (${events} event${events === 1 ? "" : "s"})`,
+      subtitle,
+      detectionBadge: "ICS",
+      suggestions: [
+        { slug: "date-calculator", reason: "Inspect event dates & durations" },
+        { slug: "timestamp-converter", reason: "Convert timestamps" },
+        { slug: "find-replace", reason: "Edit calendar fields" },
+        { slug: "word-counter", reason: "Inspect text details" },
+      ],
+    };
+  }
+
+  // WebVTT / SRT Subtitles
+  if (
+    /^WEBVTT(\s|$)/i.test(trimmed) ||
+    /^\d+\s*\r?\n\d{2}:\d{2}:\d{2}[,.]\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}[,.]\d{3}/m.test(trimmed)
+  ) {
+    const isVtt = /^WEBVTT(\s|$)/i.test(trimmed);
+    return {
+      kind: "text",
+      text: raw,
+      formatLabel: isVtt ? "WebVTT Subtitles" : "SRT Subtitles",
+      subtitle,
+      detectionBadge: isVtt ? "VTT" : "SRT",
+      suggestions: [
+        { slug: "subtitle-editor", reason: `Edit, shift & convert ${isVtt ? "VTT" : "SRT"}` },
+        { slug: "find-replace", reason: "Find & replace captions" },
+        { slug: "word-counter", reason: "Count spoken words" },
+        { slug: "text-to-speech", reason: "Listen aloud" },
+      ],
+    };
+  }
+
+  // SQL query / DDL
+  if (
+    /^(SELECT\s+.+\s+FROM|INSERT\s+INTO|UPDATE\s+\S+\s+SET|DELETE\s+FROM|CREATE\s+(TABLE|INDEX|VIEW|DATABASE)|ALTER\s+TABLE|DROP\s+(TABLE|INDEX|VIEW)|WITH\s+\w+\s+AS\s*\()/is.test(
+      trimmed
+    )
+  ) {
+    return {
+      kind: "text",
+      text: raw,
+      formatLabel: "SQL Query / Script",
+      subtitle,
+      detectionBadge: "SQL",
+      suggestions: [
+        { slug: "sql-formatter", reason: "Format, indent or minify SQL" },
+        { slug: "text-diff-checker", reason: "Compare two SQL queries" },
+        { slug: "find-replace", reason: "Rename tables or columns" },
+      ],
+    };
+  }
+
+  // .env / Key-Value Config
+  const rawLines = trimmed.split(/\r?\n/).filter((l) => l.trim().length > 0 && !l.trim().startsWith("#"));
+  if (
+    rawLines.length >= 2 &&
+    rawLines.every((l) => /^[A-Za-z_][A-Za-z0-9_.-]*\s*=\s*.*$/.test(l.trim()))
+  ) {
+    return {
+      kind: "text",
+      text: raw,
+      formatLabel: `.env / Key-Value Config (${rawLines.length} entries)`,
+      subtitle,
+      detectionBadge: "ENV",
+      suggestions: [
+        { slug: "data-diff", reason: "Compare config values" },
+        { slug: "line-sorter", reason: "Sort keys alphabetically" },
+        { slug: "remove-duplicates", reason: "Remove duplicate entries" },
+        { slug: "find-replace", reason: "Edit values with regex" },
+      ],
+    };
+  }
+
+  // Markdown table
+  if (/^\|.+\|\s*\r?\n\|\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|/m.test(trimmed)) {
+    return {
+      kind: "text",
+      text: raw,
+      formatLabel: "Markdown Table",
+      subtitle,
+      detectionBadge: "MD TABLE",
+      suggestions: [
+        { slug: "markdown-editor", reason: "Live edit & export PDF/HTML" },
+        { slug: "markdown-to-html", reason: "Convert table to HTML" },
+        { slug: "csv-excel-converter", reason: "Work with tabular data" },
+      ],
+    };
+  }
+
   // JSON
   if ((trimmed.startsWith("{") || trimmed.startsWith("[")) && trimmed.length >= 2) {
     try {
@@ -138,6 +234,8 @@ export function detectTextFormat(raw: string): TextDetectionResult {
         detectionBadge: "JSON",
         suggestions: [
           { slug: "json-formatter", reason: "Format & validate" },
+          { slug: "json-path", reason: "Query with JSONPath / JQ" },
+          { slug: "data-diff", reason: "Compare JSON semantically" },
           { slug: "json-to-csv", reason: "Convert to CSV table" },
           { slug: "yaml-converter", reason: "Convert to YAML" },
           { slug: "code-minifier", reason: "Minify JSON" },
@@ -218,6 +316,7 @@ export function detectTextFormat(raw: string): TextDetectionResult {
       subtitle,
       detectionBadge: "URL",
       suggestions: [
+        { slug: "url-parser", reason: "Parse & edit query parameters" },
         { slug: "qr-code-generator", reason: "Create QR code for URL" },
         { slug: "url-encoder", reason: "Encode / decode query params" },
         { slug: "slug-generator", reason: "Create URL slug" },
@@ -238,6 +337,7 @@ export function detectTextFormat(raw: string): TextDetectionResult {
         detectionBadge: "CSV",
         suggestions: [
           { slug: "csv-viewer", reason: "View, search & sort table" },
+          { slug: "csv-excel-converter", reason: "Convert CSV to Excel (.xlsx)" },
           { slug: "json-to-csv", reason: "Convert CSV to JSON" },
           { slug: "remove-duplicates", reason: "Deduplicate rows" },
         ],
@@ -255,6 +355,7 @@ export function detectTextFormat(raw: string): TextDetectionResult {
       detectionBadge: "YAML",
       suggestions: [
         { slug: "yaml-converter", reason: "Convert YAML to JSON" },
+        { slug: "data-diff", reason: "Compare YAML semantically" },
         { slug: "line-sorter", reason: "Sort lines" },
       ],
     };
@@ -269,6 +370,7 @@ export function detectTextFormat(raw: string): TextDetectionResult {
       subtitle,
       detectionBadge: "Markdown",
       suggestions: [
+        { slug: "markdown-editor", reason: "Edit live & export PDF/HTML" },
         { slug: "markdown-to-html", reason: "Render to HTML" },
         { slug: "word-counter", reason: "Count words & reading time" },
         { slug: "readability-analyzer", reason: "Check reading level" },
@@ -396,23 +498,23 @@ export async function inspectFile(file: File): Promise<DetectedFileInfo> {
       return {
         file,
         category: "audio",
-        formatLabel: "WAV Audio",
+        formatLabel: "WAV Audio (PCM / RIFF)",
         subFormat: "wav",
-        reason: "Detected via RIFF/WAVE signature",
+        reason: "Detected RIFF/WAVE container — uncompressed PCM audio",
       };
     }
     if (fourcc === "AVI ") {
       return {
         file,
         category: "video",
-        formatLabel: "AVI Video",
+        formatLabel: "AVI Video (RIFF)",
         subFormat: "avi",
-        reason: "Detected via RIFF/AVI signature",
+        reason: "Detected RIFF/AVI container",
       };
     }
   }
 
-  // 6. ISO Base Media (HEIC, AVIF, MP4, MOV)
+  // 6. ISO Base Media (HEIC, AVIF, MP4, MOV, M4A)
   if (bytes.length >= 12 && bytesToAscii(bytes, 4, 4) === "ftyp") {
     const brand = bytesToAscii(bytes, 8, 4).toLowerCase();
     if (["heic", "heix", "hevc", "hevx", "mif1", "msf1"].includes(brand)) {
@@ -433,25 +535,46 @@ export async function inspectFile(file: File): Promise<DetectedFileInfo> {
         reason: "Detected AVIF image container",
       };
     }
-    if (["mp41", "mp42", "isom", "qt  ", "m4v ", "avc1"].includes(brand)) {
+    if (["m4a ", "m4b ", "m4p ", "f4a "].includes(brand)) {
+      return {
+        file,
+        category: "audio",
+        formatLabel: "M4A / AAC Audio",
+        subFormat: "m4a",
+        reason: `Detected ISO Base Media audio (${brand.trim()} / AAC/ALAC)`,
+      };
+    }
+    if (["mp41", "mp42", "isom", "qt  ", "m4v ", "avc1", "hvc1", "hev1"].includes(brand)) {
+      const scan = bytesToAscii(bytes, 0, Math.min(bytes.length, 512));
+      const codecHint = scan.includes("avc1")
+        ? "H.264/AVC"
+        : scan.includes("hvc1") || scan.includes("hev1")
+          ? "H.265/HEVC"
+          : scan.includes("av01")
+            ? "AV1"
+            : scan.includes("mp4a")
+              ? "AAC"
+              : brand.trim().toUpperCase();
       return {
         file,
         category: "video",
-        formatLabel: "MP4 / MOV Video",
+        formatLabel: `MP4 / MOV Video (${codecHint})`,
         subFormat: "mp4",
-        reason: `Detected video container (${brand.trim()})`,
+        reason: `Detected ISO video container (${brand.trim()}) · codec hint: ${codecHint}`,
       };
     }
   }
 
   // 7. WebM / MKV
   if (startsWithBytes(bytes, [0x1a, 0x45, 0xdf, 0xa3])) {
+    const scan = bytesToAscii(bytes, 0, Math.min(bytes.length, 512)).toLowerCase();
+    const hint = scan.includes("webm") ? "WebM (VP8/VP9/Opus)" : "Matroska / MKV";
     return {
       file,
       category: "video",
-      formatLabel: "WebM / MKV Video",
-      subFormat: "webm",
-      reason: "Detected EBML video container",
+      formatLabel: hint,
+      subFormat: scan.includes("webm") ? "webm" : "mkv",
+      reason: `Detected EBML container — ${hint}`,
     };
   }
 
@@ -460,35 +583,47 @@ export async function inspectFile(file: File): Promise<DetectedFileInfo> {
     startsWithBytes(bytes, [0x49, 0x44, 0x33]) ||
     (bytes.length >= 2 && bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0)
   ) {
+    const hasId3 = startsWithBytes(bytes, [0x49, 0x44, 0x33]);
     return {
       file,
       category: "audio",
-      formatLabel: "MP3 Audio",
+      formatLabel: hasId3 ? "MP3 Audio (ID3)" : "MP3 Audio",
       subFormat: "mp3",
-      reason: "Detected MP3 audio stream",
+      reason: hasId3 ? "Detected MPEG Audio Layer III with ID3 tag" : "Detected MPEG Audio Layer III stream",
     };
   }
   if (startsWithBytes(bytes, [0x4f, 0x67, 0x67, 0x53])) {
+    const scan = bytesToAscii(bytes, 0, Math.min(bytes.length, 256)).toLowerCase();
+    const codec = scan.includes("opus") ? "Opus" : scan.includes("vorbis") ? "Vorbis" : scan.includes("flac") ? "FLAC" : "Ogg";
     return {
       file,
       category: "audio",
-      formatLabel: "OGG Audio",
+      formatLabel: `OGG Audio (${codec})`,
       subFormat: "ogg",
-      reason: "Detected Ogg container",
+      reason: `Detected Ogg container · codec: ${codec}`,
     };
   }
   if (startsWithBytes(bytes, [0x66, 0x4c, 0x61, 0x43])) {
     return {
       file,
       category: "audio",
-      formatLabel: "FLAC Audio",
+      formatLabel: "FLAC Audio (Lossless)",
       subFormat: "flac",
-      reason: "Detected FLAC audio signature",
+      reason: "Detected FLAC lossless audio signature",
     };
   }
 
-  // 9. ZIP
+  // 9. ZIP / Office Open XML (.xlsx)
   if (startsWithBytes(bytes, [0x50, 0x4b, 0x03, 0x04])) {
+    if (name.endsWith(".xlsx")) {
+      return {
+        file,
+        category: "csv",
+        formatLabel: "Excel Workbook (.xlsx)",
+        subFormat: "xlsx",
+        reason: "Detected OpenXML spreadsheet archive",
+      };
+    }
     return {
       file,
       category: "archive",
@@ -580,7 +715,37 @@ function rankSuggestionsForFiles(infos: DetectedFileInfo[]): ToolSuggestion[] {
   // Single file smart ranking
   if (first.category === "archive") {
     return [
-      { slug: "zip-creator", reason: "Extract or inspect ZIP contents" },
+      { slug: "archive-inspector", reason: "Inspect contents without extracting" },
+      { slug: "zip-creator", reason: "Extract or repackage ZIP" },
+      { slug: "file-checksum", reason: "Verify SHA-256 / MD5 checksum" },
+    ];
+  }
+
+  if (first.subFormat === "xlsx") {
+    return [
+      { slug: "csv-excel-converter", reason: "Convert Excel (.xlsx) to CSV or JSON" },
+      { slug: "archive-inspector", reason: "Inspect OpenXML archive" },
+      { slug: "file-checksum", reason: "Verify file checksum" },
+    ];
+  }
+
+  if (first.category === "video") {
+    return [
+      { slug: "video-to-gif", reason: "Convert clip to animated GIF" },
+      { slug: "video-trimmer", reason: "Trim video timestamps" },
+      { slug: "extract-audio", reason: "Extract audio to WAV" },
+      { slug: "video-to-frames", reason: "Extract image frames" },
+      { slug: "file-checksum", reason: "Verify file checksum" },
+    ];
+  }
+
+  if (first.category === "audio") {
+    return [
+      { slug: "audio-normalizer", reason: "Normalize loudness / boost volume" },
+      { slug: "waveform-generator", reason: "Render PNG/SVG waveform art" },
+      { slug: "audio-trimmer", reason: "Trim audio clip" },
+      { slug: "audio-converter", reason: "Convert to WAV format" },
+      { slug: "file-checksum", reason: "Verify file checksum" },
     ];
   }
 
