@@ -165,6 +165,11 @@ export function ResultPanel({
             {children}
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 mt-4 pt-4 border-t border-border-soft">
+              {onAction && (
+                <Button onClick={onAction} variant="primary" className="w-full sm:w-auto">
+                  {actionLabel || "Process"}
+                </Button>
+              )}
               {onDownload && (
                 <Button onClick={handleDownload} variant={succeeded ? "success" : "primary"} className="w-full sm:w-auto">
                   {succeeded ? <Check className="w-4 h-4" /> : <Download className="w-4 h-4" />}
@@ -229,7 +234,7 @@ export function ResultPanel({
         >
           <button
             onClick={stickAction.onClick}
-            className="w-full flex items-center justify-center gap-2 px-5 py-3.5 bg-accent text-white rounded-xl hover:opacity-90 active:scale-[0.98] text-sm font-semibold transition-all shadow-md min-h-[48px] cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 px-5 py-3.5 bg-brand-600 text-white rounded-xl hover:bg-brand-700 active:scale-[0.98] text-sm font-semibold transition-all shadow-md min-h-[48px] cursor-pointer"
           >
             {stickAction.icon && <stickAction.icon className="w-4 h-4" />}
             {stickAction.label}

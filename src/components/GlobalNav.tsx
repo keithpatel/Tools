@@ -15,6 +15,7 @@ import {
   Grid3x3,
   House,
   Menu,
+  Monitor,
   Moon,
   Search,
   Star,
@@ -28,12 +29,14 @@ import { useFavorites } from "@/lib/useFavorites";
 import { useHistory } from "@/lib/useHistory";
 
 export function GlobalNav() {
-  const { theme, toggle } = useTheme();
+  const { theme, preference, setTheme, toggle } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [mobileSearch, setMobileSearch] = useState("");
   const [drawerIntent, setDrawerIntent] = useState<"menu" | "search" | "favorites" | "recent">("menu");
   const menuRef = useRef<HTMLDivElement>(null);
+  const themeMenuRef = useRef<HTMLDivElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const pathname = usePathname() || "";
@@ -60,11 +63,14 @@ export function GlobalNav() {
     }
   }, [mobileNavOpen, drawerIntent]);
 
-  // Close desktop menu on outside click
+  // Close desktop menus on outside click
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setMenuOpen(false);
+      }
+      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target as Node)) {
+        setThemeMenuOpen(false);
       }
     };
     document.addEventListener("mousedown", handler);
@@ -173,11 +179,14 @@ export function GlobalNav() {
                     <div key={cat.id}>
                       <Link
                         href={`/category/${cat.id}`}
-                        className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider mb-2 hover:opacity-80 transition-opacity"
-                        style={{ color: cat.color }}
+                        className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-primary mb-2 hover:text-accent transition-colors"
                         onClick={() => setMenuOpen(false)}
                       >
-                        <ToolIcon name={cat.icon} fallback="folder" className="w-4 h-4" />
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0"
+                          style={{ backgroundColor: cat.color }}
+                          aria-hidden="true"
+                        />
                         {cat.label}
                       </Link>
                       <ul className="space-y-0.5">
@@ -245,13 +254,62 @@ export function GlobalNav() {
             >
               About
             </Link>
-            <button
-              onClick={toggle}
-              className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-[12px] hover:bg-surface-hover transition-all duration-200 ease-out cursor-pointer"
-              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-            >
-              {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
+            <div ref={themeMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setThemeMenuOpen((o) => !o)}
+                className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-[12px] text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-all duration-200 ease-out cursor-pointer"
+                aria-label="Theme preference"
+                aria-expanded={themeMenuOpen}
+                title={`Theme: ${preference}`}
+              >
+                {preference === "system" ? (
+                  <Monitor className="w-4 h-4" />
+                ) : theme === "dark" ? (
+                  <Sun className="w-4 h-4" />
+                ) : (
+                  <Moon className="w-4 h-4" />
+                )}
+              </button>
+              {themeMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Choose theme"
+                  className="absolute right-0 top-full mt-1.5 w-36 bg-surface-raised rounded-xl shadow-xl border border-border p-1 z-50"
+                >
+                  {(
+                    [
+                      { id: "light", label: "Light", icon: Sun },
+                      { id: "dark", label: "Dark", icon: Moon },
+                      { id: "system", label: "System", icon: Monitor },
+                    ] as const
+                  ).map(({ id, label, icon: Icon }) => {
+                    const active = preference === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setTheme(id);
+                          setThemeMenuOpen(false);
+                        }}
+                        className={cn(
+                          "w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer",
+                          active
+                            ? "bg-brand-600 text-white"
+                            : "text-text-secondary hover:text-text-primary hover:bg-surface-hover"
+                        )}
+                      >
+                        <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 

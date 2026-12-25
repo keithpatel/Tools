@@ -150,6 +150,7 @@ export default function PdfEditor() {
   const [resultUrl, setResultUrl] = useState<string | null>(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  const [snapGuides, setSnapGuides] = useState<{ v: boolean; h: boolean }>({ v: false, h: false });
 
   const sourcesRef = useRef<ArrayBuffer[]>([]);
   const pdfDocsRef = useRef<Array<{ numPages: number; getPage: (n: number) => Promise<{ getViewport: (o: { scale: number }) => { width: number; height: number }; render: (o: { canvas: HTMLCanvasElement; viewport: unknown }) => { promise: Promise<void> } }> }>>([]);
@@ -630,15 +631,30 @@ export default function PdfEditor() {
       const px = ((e.clientX - r.left) / r.width) * 100;
       const py = ((e.clientY - r.top) / r.height) * 100;
       const { id, dx, dy } = dragRef.current;
+      let snapV = false;
+      let snapH = false;
       setAnnos((prev) =>
-        prev.map((a) =>
-          a.id === id ? { ...a, x: Math.min(96, Math.max(0, px - dx)), y: Math.min(96, Math.max(0, py - dy)) } : a
-        )
+        prev.map((a) => {
+          if (a.id !== id) return a;
+          let nextX = Math.min(96, Math.max(0, px - dx));
+          let nextY = Math.min(96, Math.max(0, py - dy));
+          if (Math.abs(nextX + a.w / 2 - 50) < 1.2) {
+            nextX = 50 - a.w / 2;
+            snapV = true;
+          }
+          if (Math.abs(nextY + a.h / 2 - 50) < 1.2) {
+            nextY = 50 - a.h / 2;
+            snapH = true;
+          }
+          return { ...a, x: nextX, y: nextY };
+        })
       );
+      setSnapGuides((prev) => (prev.v === snapV && prev.h === snapH ? prev : { v: snapV, h: snapH }));
     };
     const up = () => {
       const dr = dragRef.current;
       dragRef.current = null;
+      setSnapGuides({ v: false, h: false });
       if (!dr) return;
       const current = pagesAnnosRef.current.annos.find((a) => a.id === dr.id);
       if (current && (Math.abs(current.x - dr.startX) > 0.05 || Math.abs(current.y - dr.startY) > 0.05)) {
@@ -730,6 +746,17 @@ export default function PdfEditor() {
       setHasUnsavedChanges(true);
     }
   }, [annos, pages, past.length]);
+
+  // Warn before closing or refreshing tab with unsaved PDF edits
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [hasUnsavedChanges]);
 
   // Auto-committing freehand drawing with tight crop
   const drawPos = (e: React.MouseEvent | React.TouchEvent) => {
@@ -1560,6 +1587,19 @@ export default function PdfEditor() {
                       onTouchMove={moveDraw}
                       onTouchEnd={endDraw}
                       className="absolute inset-0 w-full h-full cursor-crosshair touch-none z-20"
+                    />
+                  )}
+
+                  {snapGuides.v && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-px w-px bg-brand-500/80 z-30"
+                    />
+                  )}
+                  {snapGuides.h && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-0 right-0 top-1/2 -translate-y-px h-px bg-brand-500/80 z-30"
                     />
                   )}
 

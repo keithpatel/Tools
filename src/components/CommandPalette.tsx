@@ -182,7 +182,12 @@ export function CommandPalette({
                             <ToolIcon name={tool.icon} className="w-[18px] h-[18px]" style={{ color: cat.color }} />
                           </span>
                           <span className="truncate font-medium">{tool.name}</span>
-                          <span className="ml-auto text-[10px] font-semibold uppercase tracking-wider opacity-70 shrink-0" style={{ color: cat.color }}>
+                          <span className="ml-auto inline-flex items-center gap-1.5 text-[10px] font-medium px-2 py-0.5 rounded-full bg-surface-hover text-text-secondary shrink-0">
+                            <span
+                              className="w-1.5 h-1.5 rounded-full shrink-0"
+                              style={{ backgroundColor: cat.color }}
+                              aria-hidden="true"
+                            />
                             {cat.label}
                           </span>
                         </Command.Item>
@@ -202,7 +207,12 @@ export function CommandPalette({
                         >
                           <Clock className="w-4 h-4 text-text-secondary shrink-0" aria-hidden="true" />
                           <span className="truncate font-medium">{tool.name}</span>
-                          <span className="ml-auto text-[10px] font-semibold uppercase tracking-wider opacity-70 shrink-0" style={{ color: cat.color }}>
+                          <span className="ml-auto inline-flex items-center gap-1.5 text-[10px] font-medium px-2 py-0.5 rounded-full bg-surface-hover text-text-secondary shrink-0">
+                            <span
+                              className="w-1.5 h-1.5 rounded-full shrink-0"
+                              style={{ backgroundColor: cat.color }}
+                              aria-hidden="true"
+                            />
                             {cat.label}
                           </span>
                         </Command.Item>
