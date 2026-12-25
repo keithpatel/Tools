@@ -31,6 +31,7 @@ import { ToolIcon } from "@/components/ToolIcon";
 function HeroSearch() {
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
@@ -52,6 +53,10 @@ function HeroSearch() {
 
   const filtered = query ? searchTools(query, 8) : [];
 
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query]);
+
   return (
     <div ref={ref} className="relative w-full max-w-xl mx-auto">
       <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-text-secondary pointer-events-none" />
@@ -59,16 +64,26 @@ function HeroSearch() {
         type="text"
         placeholder={`Search ${tools.length} tools... (e.g. compress pdf, json formatter)`}
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setFocused(true);
+        }}
         onFocus={() => setFocused(true)}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && filtered.length > 0) {
-            const first = filtered[0];
+          if (e.key === "ArrowDown" && filtered.length > 0) {
+            e.preventDefault();
+            setFocused(true);
+            setActiveIndex((prev) => (prev + 1) % filtered.length);
+          } else if (e.key === "ArrowUp" && filtered.length > 0) {
+            e.preventDefault();
+            setFocused(true);
+            setActiveIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
+          } else if (e.key === "Enter" && filtered.length > 0) {
+            const target = filtered[activeIndex] || filtered[0];
             setQuery("");
             setFocused(false);
-            router.push(`/tools/${first.slug}`);
-          }
-          if (e.key === "Escape") {
+            router.push(`/tools/${target.slug}`);
+          } else if (e.key === "Escape") {
             setQuery("");
             setFocused(false);
           }
@@ -76,24 +91,38 @@ function HeroSearch() {
         autoComplete="off"
         spellCheck={false}
         aria-label="Search tools"
-        className="w-full pl-12 pr-4 py-3.5 sm:py-4 text-base rounded-full border border-border-soft bg-surface text-text-primary shadow-sm focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent/40 transition-all placeholder:text-text-secondary/60"
+        className="w-full pl-12 pr-20 py-3.5 sm:py-4 text-base rounded-full border border-border bg-surface text-text-primary shadow-resting focus:shadow-hover focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent/50 transition-all placeholder:text-text-secondary/60"
       />
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
+        className="hidden sm:inline-flex items-center gap-1 absolute right-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full border border-border-soft bg-surface-hover text-[11px] font-medium text-text-secondary hover:text-text-primary hover:border-accent/40 transition-colors cursor-pointer"
+        aria-label="Open command palette"
+        title="Open Command Palette (Ctrl+K / ⌘K)"
+      >
+        <kbd className="font-sans">⌘K</kbd>
+      </button>
       {focused && filtered.length > 0 && (
         <div className="absolute top-full left-0 right-0 mt-1.5 bg-surface-raised rounded-2xl shadow-xl border border-border p-2 max-h-72 overflow-y-auto z-20">
-          {filtered.map((tool) => {
+          {filtered.map((tool, idx) => {
             const cat = categories.find((c) => c.id === tool.category);
+            const isActive = idx === activeIndex;
             return (
               <button
                 key={tool.id}
+                onMouseEnter={() => setActiveIndex(idx)}
                 onClick={() => { setQuery(""); setFocused(false); router.push(`/tools/${tool.slug}`); }}
-                className="flex items-center gap-3 w-full px-3.5 py-3 rounded-xl text-sm hover:bg-surface-hover transition-colors text-left min-h-[44px] cursor-pointer"
+                className={`flex items-center gap-3 w-full px-3.5 py-3 rounded-xl text-sm transition-colors text-left min-h-[44px] cursor-pointer ${
+                  isActive ? "bg-surface-hover" : "hover:bg-surface-hover"
+                }`}
               >
                 <ToolIcon name={tool.icon} className="w-[18px] h-[18px] shrink-0" style={{ color: cat?.color }} />
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-medium truncate">{tool.name}</div>
                 </div>
                 {cat && (
-                  <span className="text-[10px] uppercase tracking-wider opacity-60 shrink-0" style={{ color: cat.color }}>
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-medium px-2 py-0.5 rounded-full bg-surface text-text-secondary shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: cat.color }} aria-hidden="true" />
                     {cat.label}
                   </span>
                 )}
@@ -110,6 +139,7 @@ export default function HomePage() {
   const { value: favorites, update: setFavorites } = useFavorites();
   const { value: history } = useHistory();
   const [activeCategory, setActiveCategory] = useState<string>("all");
+  const [discoverTab, setDiscoverTab] = useState<"collections" | "workflows" | "recent">("collections");
 
   const toggleFav = (slug: string) => {
     setFavorites((prev: string[]) =>
@@ -136,34 +166,34 @@ export default function HomePage() {
       <div aria-hidden="true" className="hero-blob w-72 h-72 -top-10 -left-16 bg-brand-300/30 dark:bg-brand-500/20" />
       <div aria-hidden="true" className="hero-blob w-80 h-80 top-24 -right-20 bg-brand-200/40 dark:bg-brand-700/20" />
       <div className="max-w-7xl mx-auto px-4 pb-24 md:pb-12 relative">
-        <section className="text-center pt-10 pb-6 sm:pt-16 sm:pb-8 md:pt-20 md:pb-10 max-w-3xl mx-auto">
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-700 dark:text-brand-200 bg-brand-50 dark:bg-brand-950 border border-brand-200/60 dark:border-brand-800/60 rounded-full px-3 py-1.5 mb-4 animate-fade-up">
+        <section className="text-center pt-8 pb-6 sm:pt-12 sm:pb-8 md:pt-14 md:pb-8 max-w-3xl mx-auto">
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700 dark:text-brand-200 bg-brand-50/90 dark:bg-brand-950/90 border border-brand-200/70 dark:border-brand-800/60 rounded-full px-3.5 py-1.5 mb-5 animate-fade-up">
             <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-            Private by design — runs in your browser
+            Private by design — runs locally in your browser
           </p>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05] animate-fade-up">
+          <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight leading-[1.06] animate-fade-up">
             <span className="bg-gradient-to-r from-brand-600 via-brand-500 to-brand-700 dark:from-brand-200 dark:via-brand-300 dark:to-brand-400 bg-clip-text text-transparent">{tools.length} Free</span>{" "}
             Online Tools
           </h1>
-          <p className="text-text-secondary text-[15px] sm:text-lg max-w-xl mx-auto mt-3 mb-6 animate-fade-up animate-fade-up-d1 leading-relaxed">
+          <p className="text-text-secondary text-[15px] sm:text-lg max-w-lg mx-auto mt-3.5 mb-7 animate-fade-up animate-fade-up-d1 leading-relaxed">
             Professional-grade tools for PDF, images, text, video, and development.
             No uploads, no signup — your files never leave your device.
           </p>
-          <div className="relative z-30 animate-fade-up animate-fade-up-d2">
+          <div className="relative z-30 animate-fade-up animate-fade-up-d2 space-y-3">
             <HeroSearch />
             <SmartDropHub />
           </div>
           {/* Polished stat bar */}
-          <dl className="mt-6 inline-flex items-stretch divide-x divide-border-soft bg-surface/90 backdrop-blur border border-border-soft rounded-[18px] shadow-resting px-1 py-1 animate-fade-up animate-fade-up-d3 max-w-full overflow-x-auto">
+          <dl className="mt-7 inline-flex items-stretch divide-x divide-border-soft bg-surface/95 backdrop-blur border border-border-soft rounded-2xl shadow-resting px-1 py-1 animate-fade-up animate-fade-up-d3 max-w-full overflow-x-auto">
             {[
               { icon: Grid3x3, value: String(tools.length), label: "Tools", tint: "text-accent" },
               { icon: Lock, value: "Zero", label: "Uploads", tint: "text-success" },
               { icon: Heart, value: "100%", label: "Free", tint: "text-rose-500" },
               { icon: Zap, value: "Local", label: "Processing", tint: "text-warning" },
             ].map(({ icon: Icon, value, label, tint }) => (
-              <div key={label} className="flex items-center gap-2.5 px-4 sm:px-6 py-2.5 min-w-0">
-                <span className="flex items-center justify-center w-8 h-8 rounded-[10px] bg-surface-hover shrink-0">
-                  <Icon className={`w-4 h-4 ${tint}`} aria-hidden="true" />
+              <div key={label} className="flex items-center gap-2.5 px-4 sm:px-5 py-2 min-w-0">
+                <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-surface-hover shrink-0">
+                  <Icon className={`w-3.5 h-3.5 ${tint}`} aria-hidden="true" />
                 </span>
                 <span className="text-left leading-none">
                   <dt className="sr-only">{label}</dt>
@@ -173,107 +203,6 @@ export default function HomePage() {
               </div>
             ))}
           </dl>
-        </section>
-
-        {/* Recently Added — keeps homepage feeling alive */}
-        <section aria-label="Recently added tools" className="mb-8 sm:mb-10">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-base font-heading font-semibold tracking-tight flex items-center gap-2 text-text-primary">
-              <span className="flex items-center justify-center w-7 h-7 rounded-[10px] bg-success-soft border border-success-border">
-                <Sparkles className="w-4 h-4 text-success" aria-hidden="true" />
-              </span>
-              Recently Added
-            </h2>
-            <span className="text-[11px] font-medium uppercase tracking-wider text-text-secondary">New &amp; updated</span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-            {recentAdditions.map((tool) => (
-              <ToolCard
-                key={tool.id}
-                tool={tool}
-                isFav={favorites.includes(tool.slug)}
-                onToggleFav={toggleFav}
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* Collections — curated bundles for common jobs */}
-        <section aria-label="Tool collections" className="mb-8 sm:mb-10">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-base font-heading font-semibold tracking-tight flex items-center gap-2 text-text-primary">
-              <span className="flex items-center justify-center w-7 h-7 rounded-[10px] bg-brand-50 dark:bg-brand-950 border border-brand-200/60 dark:border-brand-800/60">
-                <Layers className="w-4 h-4 text-accent" aria-hidden="true" />
-              </span>
-              Collections
-            </h2>
-            <Link href="/guides" className="text-[11px] font-medium uppercase tracking-wider text-text-secondary hover:text-accent transition-colors">
-              Guides →
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-            {collections.map((c) => (
-              <div key={c.slug} className="rounded-[18px] border border-border-soft bg-surface shadow-resting p-4">
-                <h3 className="text-sm font-bold">{c.title}</h3>
-                <p className="text-xs text-text-secondary mt-0.5 mb-3">{c.description}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {c.tools.map((slug) => {
-                    const t = tools.find((x) => x.slug === slug);
-                    if (!t) return null;
-                    return (
-                      <Link key={slug} href={`/tools/${slug}`} className="text-xs px-3 py-1.5 rounded-full bg-surface-hover border border-border-soft hover:border-accent/40 hover:text-accent transition-all min-h-[32px] inline-flex items-center">
-                        {t.name}
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Guided Multi-Step Workflows */}
-        <section aria-label="Guided workflows" className="mb-8 sm:mb-10">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-base font-heading font-semibold tracking-tight flex items-center gap-2 text-text-primary">
-              <span className="flex items-center justify-center w-7 h-7 rounded-[10px] bg-info-soft border border-info-border">
-                <Workflow className="w-4 h-4 text-info" aria-hidden="true" />
-              </span>
-              Quick Workflows
-            </h2>
-            <Link
-              href="/pipeline"
-              className="text-[11px] font-medium uppercase tracking-wider text-accent hover:underline"
-            >
-              Open Pipeline Builder →
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {workflowPresets.map((wf) => (
-              <Link
-                key={wf.id}
-                href={`/tools/${wf.steps[0]}`}
-                className="group rounded-[18px] border border-border-soft bg-surface shadow-resting hover:shadow-hover hover:border-accent/40 p-4 transition-all block"
-              >
-                <h3 className="text-sm font-bold group-hover:text-accent transition-colors">{wf.title}</h3>
-                <p className="text-xs text-text-secondary mt-0.5 mb-3">{wf.description}</p>
-                <div className="flex flex-wrap items-center gap-1 text-[11px] text-text-secondary">
-                  {wf.steps.map((stepSlug, idx) => {
-                    const st = tools.find((x) => x.slug === stepSlug);
-                    if (!st) return null;
-                    return (
-                      <span key={stepSlug} className="inline-flex items-center gap-1">
-                        <span className="px-2 py-0.5 rounded-md bg-surface-hover border border-border-soft font-medium text-text-primary">
-                          {st.name}
-                        </span>
-                        {idx < wf.steps.length - 1 && <span aria-hidden="true">→</span>}
-                      </span>
-                    );
-                  })}
-                </div>
-              </Link>
-            ))}
-          </div>
         </section>
 
         {favTools.length > 0 && (
@@ -330,7 +259,7 @@ export default function HomePage() {
               onClick={() => setActiveCategory("all")}
               className={`px-3.5 py-2 rounded-full text-xs font-semibold border transition-all whitespace-nowrap shrink-0 min-h-[36px] cursor-pointer ${
                 activeCategory === "all"
-                  ? "bg-accent text-white border-accent shadow-resting"
+                  ? "bg-brand-600 text-white border-brand-600 shadow-resting"
                   : "bg-surface border-border-soft text-text-secondary hover:text-text-primary hover:border-accent/40"
               }`}
             >
@@ -346,7 +275,7 @@ export default function HomePage() {
                   onClick={() => setActiveCategory(cat.id)}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border transition-all whitespace-nowrap shrink-0 min-h-[36px] cursor-pointer ${
                     isSelected
-                      ? "bg-accent text-white border-accent shadow-resting"
+                      ? "bg-brand-600 text-white border-brand-600 shadow-resting"
                       : "bg-surface border-border-soft text-text-secondary hover:text-text-primary hover:border-accent/40"
                   }`}
                 >
@@ -393,6 +322,128 @@ export default function HomePage() {
             </section>
           ) : null
         )}
+        {/* Tabbed Discovery: Collections, Quick Workflows, Recently Added */}
+        <section aria-label="Explore collections, workflows, and new tools" className="mt-4 mb-10 sm:mb-12 pt-8 border-t border-border-soft">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="inline-flex items-center p-1 rounded-full bg-surface border border-border-soft shadow-resting" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={discoverTab === "collections"}
+                onClick={() => setDiscoverTab("collections")}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  discoverTab === "collections"
+                    ? "bg-brand-600 text-white shadow-xs"
+                    : "text-text-secondary hover:text-text-primary"
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+                Collections
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={discoverTab === "workflows"}
+                onClick={() => setDiscoverTab("workflows")}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  discoverTab === "workflows"
+                    ? "bg-brand-600 text-white shadow-xs"
+                    : "text-text-secondary hover:text-text-primary"
+                }`}
+              >
+                <Workflow className="w-3.5 h-3.5" aria-hidden="true" />
+                Quick Workflows
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={discoverTab === "recent"}
+                onClick={() => setDiscoverTab("recent")}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  discoverTab === "recent"
+                    ? "bg-brand-600 text-white shadow-xs"
+                    : "text-text-secondary hover:text-text-primary"
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                Recently Added
+              </button>
+            </div>
+            <div className="flex items-center gap-4 text-[11px] font-medium uppercase tracking-wider">
+              <Link href="/guides" className="text-text-secondary hover:text-accent transition-colors">
+                Guides →
+              </Link>
+              <Link href="/pipeline" className="text-accent hover:underline">
+                Pipeline Builder →
+              </Link>
+            </div>
+          </div>
+
+          {discoverTab === "collections" && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+              {collections.map((c) => (
+                <div key={c.slug} className="rounded-[18px] border border-border-soft bg-surface shadow-resting p-4">
+                  <h3 className="text-sm font-bold">{c.title}</h3>
+                  <p className="text-xs text-text-secondary mt-0.5 mb-3">{c.description}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {c.tools.map((slug) => {
+                      const t = tools.find((x) => x.slug === slug);
+                      if (!t) return null;
+                      return (
+                        <Link key={slug} href={`/tools/${slug}`} className="text-xs px-3 py-1.5 rounded-full bg-surface-hover border border-border-soft hover:border-accent/40 hover:text-accent transition-all min-h-[32px] inline-flex items-center">
+                          {t.name}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {discoverTab === "workflows" && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              {workflowPresets.map((wf) => (
+                <Link
+                  key={wf.id}
+                  href={`/tools/${wf.steps[0]}`}
+                  className="group rounded-[18px] border border-border-soft bg-surface shadow-resting hover:shadow-hover hover:border-accent/40 p-4 transition-all block"
+                >
+                  <h3 className="text-sm font-bold group-hover:text-accent transition-colors">{wf.title}</h3>
+                  <p className="text-xs text-text-secondary mt-0.5 mb-3">{wf.description}</p>
+                  <div className="flex flex-wrap items-center gap-1 text-[11px] text-text-secondary">
+                    {wf.steps.map((stepSlug, idx) => {
+                      const st = tools.find((x) => x.slug === stepSlug);
+                      if (!st) return null;
+                      return (
+                        <span key={stepSlug} className="inline-flex items-center gap-1">
+                          <span className="px-2 py-0.5 rounded-md bg-surface-hover border border-border-soft font-medium text-text-primary">
+                            {st.name}
+                          </span>
+                          {idx < wf.steps.length - 1 && <span aria-hidden="true">→</span>}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {discoverTab === "recent" && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+              {recentAdditions.map((tool) => (
+                <ToolCard
+                  key={tool.id}
+                  tool={tool}
+                  isFav={favorites.includes(tool.slug)}
+                  onToggleFav={toggleFav}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+
         {/* Why Professionals Choose MultiTool — SEO & Trust Section */}
         <section aria-label="Why MultiTool" className="mt-10 sm:mt-14 pt-8 border-t border-border-soft">
           <div className="text-center max-w-2xl mx-auto mb-6">

@@ -142,20 +142,20 @@ export function GlobalNav() {
         style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
       >
         {/* Desktop Header Layout */}
-        <div className="hidden md:flex max-w-7xl mx-auto px-4 h-16 items-center gap-3">
+        <div className="hidden md:flex max-w-7xl mx-auto px-4 h-15 items-center gap-2">
           <Wordmark />
 
           {/* Categories Menu Trigger */}
-          <div ref={menuRef} className="relative">
+          <div ref={menuRef} className="relative ml-1">
             <button
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label="All tools menu"
               aria-expanded={menuOpen}
               className={cn(
-                "flex items-center gap-1.5 text-sm font-medium px-3.5 py-2 rounded-full min-h-[40px] transition-all duration-200 ease-out cursor-pointer",
+                "flex items-center gap-1.5 text-sm font-medium px-3.5 py-2 rounded-full min-h-[38px] transition-all duration-200 ease-out cursor-pointer",
                 menuOpen
                   ? "bg-brand-50 dark:bg-brand-950 text-accent"
-                  : pathname === "/" || pathname.startsWith("/tools") || pathname.startsWith("/category")
+                  : pathname.startsWith("/tools") || pathname.startsWith("/category")
                     ? "bg-accent/10 text-accent"
                     : "text-text-secondary hover:text-text-primary hover:bg-surface-hover"
               )}
@@ -166,7 +166,7 @@ export function GlobalNav() {
             </button>
 
             {menuOpen && (
-              <div className="absolute top-full left-0 mt-1 w-[720px] max-h-[75vh] overflow-y-auto bg-surface-raised rounded-xl shadow-xl border border-border p-4 grid grid-cols-4 gap-4 z-50">
+              <div className="absolute top-full left-0 mt-1.5 w-[720px] max-h-[75vh] overflow-y-auto bg-surface-raised rounded-2xl shadow-xl border border-border p-4 grid grid-cols-4 gap-4 z-50">
                 {categories.map((cat) => {
                   const items = tools.filter((t) => t.category === cat.id);
                   return (
@@ -205,16 +205,18 @@ export function GlobalNav() {
 
           {/* Global actions */}
           <div className="flex items-center gap-1.5 ml-auto">
-            <button
-              type="button"
-              onClick={openSearch}
-              className="flex items-center gap-2 text-xs text-text-secondary border border-border-soft bg-surface hover:border-accent/40 hover:text-text-primary rounded-full px-3 py-1.5 min-h-[36px] transition-all cursor-pointer"
-              aria-label="Search tools (Ctrl+K)"
-            >
-              <Search className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Search tools...</span>
-              <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono bg-surface-hover rounded border border-border-soft">⌘K</kbd>
-            </button>
+            {pathname !== "/" && (
+              <button
+                type="button"
+                onClick={openSearch}
+                className="flex items-center gap-2 text-xs text-text-secondary border border-border-soft bg-surface hover:border-accent/40 hover:text-text-primary rounded-full px-3.5 py-1.5 min-h-[36px] transition-all cursor-pointer mr-1"
+                aria-label="Search tools (Ctrl+K)"
+              >
+                <Search className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Search tools...</span>
+                <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono bg-surface-hover rounded border border-border-soft">⌘K</kbd>
+              </button>
+            )}
             <Link
               href="/pipeline"
               className={cn(
