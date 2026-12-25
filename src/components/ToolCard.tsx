@@ -57,11 +57,12 @@ export function ToolCard({
             <p className="text-xs text-text-secondary mt-0.5 line-clamp-2 leading-relaxed">
               {tool.description}
             </p>
-            <span
-              className="inline-flex items-center gap-1.5 text-[10px] font-semibold mt-2.5 uppercase tracking-wider opacity-75"
-              style={{ color: cat.color }}
-            >
-              <ToolIcon name={cat.icon} fallback="folder" className="w-3.5 h-3.5" />
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium mt-2.5 px-2 py-0.5 rounded-full bg-surface-hover text-text-secondary">
+              <span
+                className="w-1.5 h-1.5 rounded-full shrink-0"
+                style={{ backgroundColor: cat.color }}
+                aria-hidden="true"
+              />
               {cat.label}
             </span>
           </div>

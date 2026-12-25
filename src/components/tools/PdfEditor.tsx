@@ -158,9 +158,11 @@ export default function PdfEditor() {
   const appendPdfRef = useRef<HTMLInputElement | null>(null);
   const drawing = useRef(false);
   const drawBounds = useRef<{ minX: number; minY: number; maxX: number; maxY: number } | null>(null);
-  const dragRef = useRef<{ id: string; dx: number; dy: number } | null>(null);
+  const dragRef = useRef<{ id: string; dx: number; dy: number; startX: number; startY: number; snapshot: Snapshot } | null>(null);
   const draftStart = useRef<{ x: number; y: number } | null>(null);
-  const resizeRef = useRef<{ id: string; sx: number; sy: number; w: number; h: number } | null>(null);
+  const resizeRef = useRef<{ id: string; sx: number; sy: number; w: number; h: number; snapshot: Snapshot } | null>(null);
+  const pagesAnnosRef = useRef<{ pages: PageItem[]; annos: Anno[] }>({ pages: [], annos: [] });
+  pagesAnnosRef.current = { pages, annos };
 
   const { sendOutput } = useWorkflowStore();
   const chainInput = useChainInput();
@@ -598,9 +600,9 @@ export default function PdfEditor() {
     rd.readAsDataURL(f);
   };
 
-  // Drag & resize annotations
-  const onAnnoDown = (e: React.MouseEvent, id: string) => {
-    if (tool !== "select") return;
+  // Drag & resize annotations (works anytime, with pointer/touch + undo support)
+  const onAnnoDown = (e: React.PointerEvent, id: string, forceDrag = false) => {
+    if (tool === "draw" && !forceDrag) return;
     const box = boxRef.current;
     if (!box) return;
     const r = box.getBoundingClientRect();
@@ -608,13 +610,21 @@ export default function PdfEditor() {
     if (!a) return;
     const px = ((e.clientX - r.left) / r.width) * 100;
     const py = ((e.clientY - r.top) / r.height) * 100;
-    dragRef.current = { id, dx: px - a.x, dy: py - a.y };
+    dragRef.current = {
+      id,
+      dx: px - a.x,
+      dy: py - a.y,
+      startX: a.x,
+      startY: a.y,
+      snapshot: { pages, annos },
+    };
     setSelected(id);
+    if (forceDrag) e.preventDefault();
     e.stopPropagation();
   };
 
   useEffect(() => {
-    const move = (e: MouseEvent) => {
+    const move = (e: PointerEvent) => {
       if (!dragRef.current || !boxRef.current) return;
       const r = boxRef.current.getBoundingClientRect();
       const px = ((e.clientX - r.left) / r.width) * 100;
@@ -627,21 +637,31 @@ export default function PdfEditor() {
       );
     };
     const up = () => {
+      const dr = dragRef.current;
       dragRef.current = null;
+      if (!dr) return;
+      const current = pagesAnnosRef.current.annos.find((a) => a.id === dr.id);
+      if (current && (Math.abs(current.x - dr.startX) > 0.05 || Math.abs(current.y - dr.startY) > 0.05)) {
+        setPast((p) => [...p.slice(-39), dr.snapshot]);
+        setFuture([]);
+      }
     };
-    window.addEventListener("mousemove", move);
-    window.addEventListener("mouseup", up);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
     return () => {
-      window.removeEventListener("mousemove", move);
-      window.removeEventListener("mouseup", up);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
     };
   }, []);
 
-  const startResize = (e: React.MouseEvent, id: string) => {
+  const startResize = (e: React.PointerEvent, id: string) => {
     const a = annos.find((x) => x.id === id);
     const box = boxRef.current;
     if (!a || !box) return;
     e.stopPropagation();
+    e.preventDefault();
     const r = box.getBoundingClientRect();
     resizeRef.current = {
       id,
@@ -649,12 +669,13 @@ export default function PdfEditor() {
       sy: ((e.clientY - r.top) / r.height) * 100,
       w: a.w,
       h: a.h,
+      snapshot: { pages, annos },
     };
     setSelected(id);
   };
 
   useEffect(() => {
-    const move = (e: MouseEvent) => {
+    const move = (e: PointerEvent) => {
       const rz = resizeRef.current;
       const box = boxRef.current;
       if (!rz || !box) return;
@@ -674,13 +695,22 @@ export default function PdfEditor() {
       );
     };
     const up = () => {
+      const rz = resizeRef.current;
       resizeRef.current = null;
+      if (!rz) return;
+      const current = pagesAnnosRef.current.annos.find((a) => a.id === rz.id);
+      if (current && (Math.abs(current.w - rz.w) > 0.05 || Math.abs(current.h - rz.h) > 0.05)) {
+        setPast((p) => [...p.slice(-39), rz.snapshot]);
+        setFuture([]);
+      }
     };
-    window.addEventListener("mousemove", move);
-    window.addEventListener("mouseup", up);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
     return () => {
-      window.removeEventListener("mousemove", move);
-      window.removeEventListener("mouseup", up);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
     };
   }, []);
 
@@ -1097,27 +1127,29 @@ export default function PdfEditor() {
                 </span>
               )}
 
-              <button
-                type="button"
-                onClick={exportPdf}
-                disabled={exporting || loading}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border-soft bg-surface hover:border-accent/50 hover:text-accent text-xs font-semibold transition-colors disabled:opacity-45 cursor-pointer"
-                title="Save current edits to PDF"
-              >
-                <Save className="w-3.5 h-3.5" />
-                {exporting ? "Saving..." : "Save"}
-              </button>
-
-              <button
-                type="button"
-                onClick={download}
-                disabled={!resultUrl || exporting}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-accent text-white hover:bg-accent-dark text-xs font-semibold transition-colors disabled:opacity-40 cursor-pointer"
-                title={resultUrl ? "Download saved PDF" : "Save your edits first to enable download"}
-              >
-                <Download className="w-3.5 h-3.5" />
-                Download
-              </button>
+              {!resultUrl || hasUnsavedChanges ? (
+                <button
+                  type="button"
+                  onClick={exportPdf}
+                  disabled={exporting || loading}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-brand-600 text-white hover:bg-brand-700 text-xs font-semibold transition-colors disabled:opacity-45 cursor-pointer shadow-xs"
+                  title="Save current edits to PDF"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  {exporting ? "Saving..." : resultUrl ? "Save changes" : "Save"}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={download}
+                  disabled={exporting}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-brand-600 text-white hover:bg-brand-700 text-xs font-semibold transition-colors disabled:opacity-40 cursor-pointer shadow-xs"
+                  title="Download saved PDF"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Download
+                </button>
+              )}
 
               <button
                 type="button"
@@ -1534,13 +1566,15 @@ export default function PdfEditor() {
                   {curAnnos.map((a) => (
                     <div
                       key={a.id}
-                      onMouseDown={(e) => onAnnoDown(e, a.id)}
+                      onPointerDown={(e) => onAnnoDown(e, a.id)}
                       onClick={(e) => {
                         e.stopPropagation();
                         setSelected(a.id);
                       }}
-                      className={`absolute ${tool === "select" ? "cursor-move" : "pointer-events-none"} ${
-                        selected === a.id ? "ring-2 ring-accent rounded" : ""
+                      className={`group/anno absolute touch-none ${tool === "draw" ? "pointer-events-none" : "cursor-move"} ${
+                        selected === a.id
+                          ? "ring-2 ring-accent rounded z-10"
+                          : "hover:ring-1 hover:ring-accent/50 rounded"
                       }`}
                       style={{
                         left: `${a.x}%`,
@@ -1560,10 +1594,23 @@ export default function PdfEditor() {
                       {a.kind === "text" && (
                         <textarea
                           value={a.content || ""}
+                          autoFocus={selected === a.id && a.content === "Type here"}
+                          onFocus={(e) => {
+                            setSelected(a.id);
+                            if (e.target.value === "Type here") {
+                              e.target.select();
+                            }
+                          }}
                           onChange={(e) => setAnnos((p) => p.map((x) => (x.id === a.id ? { ...x, content: e.target.value } : x)))}
-                          onClick={(e) => e.stopPropagation()}
-                          onMouseDown={(e) => e.stopPropagation()}
-                          className="w-full h-full bg-transparent outline-none resize-none leading-snug"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelected(a.id);
+                          }}
+                          onPointerDown={(e) => {
+                            setSelected(a.id);
+                            e.stopPropagation();
+                          }}
+                          className="w-full h-full bg-transparent outline-none resize-none leading-snug cursor-text"
                           style={{
                             fontSize: `${(a.size || 14) * pxPerPt}px`,
                             fontFamily:
@@ -1582,7 +1629,10 @@ export default function PdfEditor() {
 
                       {a.kind === "note" && (
                         <div className="flex h-full w-full flex-col overflow-hidden rounded border border-yellow-300 bg-yellow-100 shadow-sm">
-                          <div className={`flex items-center gap-1 px-1.5 py-0.5 bg-yellow-200/80 border-b border-yellow-300 select-none ${tool === "select" ? "cursor-move" : ""}`}>
+                          <div
+                            onPointerDown={(e) => onAnnoDown(e, a.id, true)}
+                            className="flex items-center gap-1 px-1.5 py-0.5 bg-yellow-200/80 border-b border-yellow-300 select-none cursor-move touch-none"
+                          >
                             <Move className="w-2.5 h-2.5 text-yellow-800 shrink-0" aria-hidden="true" />
                             <span className="text-[9px] font-semibold uppercase tracking-wide text-yellow-900">Note</span>
                           </div>
@@ -1591,9 +1641,15 @@ export default function PdfEditor() {
                             placeholder="Add a comment…"
                             onChange={(e) => setAnnos((p) => p.map((x) => (x.id === a.id ? { ...x, content: e.target.value } : x)))}
                             onFocus={() => setSelected(a.id)}
-                            onClick={(e) => e.stopPropagation()}
-                            onMouseDown={(e) => e.stopPropagation()}
-                            className="flex-1 w-full resize-none bg-transparent p-1 text-[10px] leading-tight text-yellow-900 outline-none placeholder:text-yellow-700/60"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelected(a.id);
+                            }}
+                            onPointerDown={(e) => {
+                              setSelected(a.id);
+                              e.stopPropagation();
+                            }}
+                            className="flex-1 w-full resize-none bg-transparent p-1 text-[10px] leading-tight text-yellow-900 outline-none placeholder:text-yellow-700/60 cursor-text"
                           />
                         </div>
                       )}
@@ -1635,12 +1691,25 @@ export default function PdfEditor() {
 
                       {selected === a.id && (
                         <>
+                          <button
+                            type="button"
+                            onPointerDown={(e) => onAnnoDown(e, a.id, true)}
+                            onClick={(e) => e.stopPropagation()}
+                            className={`absolute ${
+                              a.y < 7 ? "-bottom-7" : "-top-7"
+                            } left-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-600 text-white text-[10px] font-semibold shadow-md cursor-move touch-none select-none z-20 whitespace-nowrap`}
+                            aria-label="Drag to move section"
+                            title="Drag to move (or use Arrow keys)"
+                          >
+                            <Move className="w-3 h-3" aria-hidden="true" />
+                            Move
+                          </button>
                           <span
                             role="button"
                             aria-label="Resize"
                             title="Drag to resize"
-                            onMouseDown={(e) => startResize(e, a.id)}
-                            className="absolute -bottom-1.5 -right-1.5 w-4 h-4 rounded-sm bg-accent border-2 border-white shadow cursor-nwse-resize"
+                            onPointerDown={(e) => startResize(e, a.id)}
+                            className="absolute -bottom-1.5 -right-1.5 w-4 h-4 rounded-sm bg-brand-600 border-2 border-white shadow cursor-nwse-resize touch-none"
                           />
                           <button
                             type="button"
@@ -1670,18 +1739,18 @@ export default function PdfEditor() {
             loading={exporting || loading}
             loadingLabel={loading ? "Opening PDF..." : "Saving PDF..."}
             error={error}
-            onAction={exportPdf}
+            onAction={!resultUrl || hasUnsavedChanges ? exportPdf : undefined}
             actionLabel={resultUrl ? `Save changes (${pages.filter((p) => !p.deleted).length} pages)` : `Save PDF (${pages.filter((p) => !p.deleted).length} pages)`}
-            onDownload={resultUrl ? download : undefined}
+            onDownload={resultUrl && !hasUnsavedChanges ? download : undefined}
             downloadLabel="Download saved PDF"
             sourceToolSlug="pdf-editor"
             outputType="pdf"
           >
             {resultUrl && (
-              <p className="text-sm font-semibold text-success-text">
+              <p className={`text-sm font-semibold ${hasUnsavedChanges ? "text-warning-text" : "text-success-text"}`}>
                 {hasUnsavedChanges
-                  ? `Last saved at ${lastSavedAt} — you have newer unsaved edits. Click Save to update before downloading.`
-                  : `PDF saved${lastSavedAt ? ` at ${lastSavedAt}` : ""} — click Download whenever you're finished.`}
+                  ? `Last saved at ${lastSavedAt} — you have newer unsaved edits. Save your changes to enable Download.`
+                  : `PDF saved${lastSavedAt ? ` at ${lastSavedAt}` : ""} — ready to download.`}
               </p>
             )}
           </ResultPanel>
